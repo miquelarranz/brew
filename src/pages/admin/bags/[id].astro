@@ -1,0 +1,69 @@
+---
+import BagForm from "../../../components/bag-form.astro";
+import AdminLayout from "../../../layouts/admin-layout.astro";
+import { bags } from "../../../server/runtime";
+import type { BagFieldErrors } from "../../../server/services/bags";
+import type { BagInput } from "../../../server/store/types";
+
+const { id = "" } = Astro.params;
+let invalid: { values: BagInput; errors: BagFieldErrors } | null = null;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request
+    .clone()
+    .formData()
+    .catch(() => new FormData());
+  const intent = form.get("intent");
+  const outcome =
+    intent === "finish"
+      ? await bags().finish(id)
+      : intent === "reopen"
+        ? await bags().reopen(id)
+        : await bags().update(id, Astro.request);
+  if (outcome.kind === "redirect") return Astro.redirect(outcome.location, 303);
+  if (outcome.kind === "not_found") return new Response("Not found", { status: 404 });
+  invalid = { values: outcome.values, errors: outcome.errors };
+  Astro.response.status = 400;
+}
+
+const found = await bags().detail(id);
+if (!found) return new Response("Not found", { status: 404 });
+const { bag, daysLabel, brews } = found;
+---
+<AdminLayout title={bag.name} heading={bag.name}>
+  <p>
+    <span class="tag">{bag.status === "open" ? "Open" : "Finished"}</span>
+    {daysLabel && <span class="field-hint"> {daysLabel}</span>}
+  </p>
+  <form method="post" action={`/admin/bags/${bag.id}`}>
+    {bag.status === "open" ? (
+      <button class="button button--secondary" type="submit" name="intent" value="finish">Mark finished</button>
+    ) : (
+      <button class="button button--secondary" type="submit" name="intent" value="reopen">Reopen</button>
+    )}
+  </form>
+  <h2>Details</h2>
+  <BagForm
+    values={invalid?.values ?? bag}
+    errors={invalid?.errors}
+    action={`/admin/bags/${bag.id}`}
+    submitLabel="Save changes"
+  />
+  <h2>Brews</h2>
+  {brews.length === 0 ? (
+    <div class="empty-state"><p>No brews with this bag yet.</p></div>
+  ) : (
+    <ul class="brew-list">
+      {brews.map((b) => (
+        <li class="card">
+          <time datetime={b.brewedAt.toISOString()}>{b.brewedAt.toISOString().slice(0, 10)}</time>
+          · {b.doseG} g{b.rating !== null ? ` · rated ${b.rating}` : ""}{b.isBest ? " · best" : ""}
+        </li>
+      ))}
+    </ul>
+  )}
+  <p><a href="/admin/bags">Back to bags</a></p>
+</AdminLayout>
+<style>
+  .brew-list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+</style>

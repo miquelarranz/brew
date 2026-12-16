@@ -1,6 +1,8 @@
 import { loadConfig } from "./config";
 import { createDb } from "./db/client";
+import { type BagHandlers, createBagHandlers } from "./handlers/bags";
 import { createGrinderHandlers } from "./handlers/grinders";
+import { createBagService } from "./services/bags";
 import { createGrinderService } from "./services/grinders";
 import { createPgBagStore, createPgBrewStore, createPgGearStore } from "./store/pg";
 
@@ -9,11 +11,19 @@ function createRuntime() {
   const { db } = createDb(loadConfig().databaseUrl);
   const gear = createPgGearStore(db);
   const stores = { gear, bags: createPgBagStore(db), brews: createPgBrewStore(db) };
-  return { stores, grinders: createGrinderHandlers(createGrinderService(stores)) };
+  return {
+    stores,
+    grinders: createGrinderHandlers(createGrinderService(stores)),
+    bags: createBagHandlers(createBagService(stores)),
+  };
 }
 
 let runtime: ReturnType<typeof createRuntime> | undefined;
 export function appRuntime() {
   runtime ??= createRuntime();
   return runtime;
+}
+
+export function bags(): BagHandlers {
+  return appRuntime().bags;
 }

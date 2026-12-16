@@ -1,0 +1,46 @@
+---
+import AdminLayout from "../../../layouts/admin-layout.astro";
+import { bags } from "../../../server/runtime";
+
+const { open, finished } = await bags().list();
+const empty = open.length === 0 && finished.length === 0;
+---
+<AdminLayout title="Bags" heading="Bags">
+  <p><a class="button" href="/admin/bags/new">Add bag</a></p>
+  {empty && (
+    <div class="empty-state">
+      <h2>No bags yet</h2>
+      <p>Add the first bag of coffee. Only the name is required.</p>
+    </div>
+  )}
+  {open.length > 0 && (
+    <section aria-labelledby="open-heading">
+      <h2 id="open-heading">Open</h2>
+      <ul class="bag-list">
+        {open.map(({ bag, daysLabel }) => (
+          <li class="card">
+            <a href={`/admin/bags/${bag.id}`}>{bag.roaster ? `${bag.roaster} · ` : ""}{bag.name}</a>
+            {daysLabel && <p class="field-hint">{daysLabel}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {finished.length > 0 && (
+    <section aria-labelledby="finished-heading">
+      <h2 id="finished-heading">Finished</h2>
+      <ul class="bag-list">
+        {finished.map(({ bag, daysLabel }) => (
+          <li class="card">
+            <a href={`/admin/bags/${bag.id}`}>{bag.roaster ? `${bag.roaster} · ` : ""}{bag.name}</a>
+            <span class="tag">Finished</span>
+            {daysLabel && <p class="field-hint">{daysLabel}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</AdminLayout>
+<style>
+  .bag-list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+</style>
