@@ -8,6 +8,7 @@ Brew is one Astro SSR app on Postgres, deployed on Fly. See `README.md` for the 
 - `src/layouts`, `src/styles`: layouts and CSS
 - `src/server/handlers`, `services`, `store`, `db`: the server layers
 - `src/server/config.ts`, `check-env.ts`: environment loading, fails fast naming the variable
+- `src/server/auth`, `docs/authentication.md`: single-user admin login (see the doc); new `src/pages/admin` files must be listed in `admin-routes.ts`
 - `drizzle/`: plain SQL migrations, applied by `src/server/migrate.ts`
 - `e2e/`: Playwright tests against the production build
 - `docs/`: index in `docs/README.md`; architecture and decision records
