@@ -1,11 +1,13 @@
+import { ne } from "drizzle-orm";
 import { afterAll, it } from "vitest";
 import { createDb } from "../db/client";
-import { bags, brews } from "../db/schema";
+import { bags, brews, grinders } from "../db/schema";
 import { createPgBagStore, createPgBrewStore, createPgGearStore } from "./pg";
+import { ENCORE_ESP_ID } from "./seed";
 import { storesContract } from "./stores.contract";
 
 // Needs the migrated database from docker compose (pnpm db:migrate); skipped without DATABASE_URL.
-// It deletes all brews and bags: use a throwaway database.
+// It deletes all brews, bags and added grinders: use a throwaway database.
 const url = process.env.DATABASE_URL;
 if (url) {
   const { db, close } = createDb(url);
@@ -13,6 +15,7 @@ if (url) {
   storesContract("pg", async () => {
     await db.delete(brews);
     await db.delete(bags);
+    await db.delete(grinders).where(ne(grinders.id, ENCORE_ESP_ID));
     return {
       gear: createPgGearStore(db),
       bags: createPgBagStore(db),

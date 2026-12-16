@@ -5,7 +5,7 @@ import { newId } from "../ids";
 import type { BagStore } from "./bag-store";
 import type { BrewStore } from "./brew-store";
 import type { GearStore } from "./gear-store";
-import type { Bag, Brew, BrewInput, Grinder, Method } from "./types";
+import type { Bag, Brew, BrewInput, Grinder, GrinderInput, Method } from "./types";
 
 type Db = PostgresJsDatabase;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -57,6 +57,23 @@ const brewColumns = (input: BrewInput) => ({
   puckPrep: input.puckPrep,
 });
 
+const grinderColumns = (input: GrinderInput) => ({
+  name: input.name,
+  settingMin: input.settingMin,
+  settingMax: input.settingMax,
+  settingStep: input.settingStep,
+  settingLabel: input.settingLabel,
+  notes: input.notes,
+});
+
+async function writeHints(tx: Tx, grinderId: string, input: GrinderInput) {
+  await tx.delete(grinderMethodHints).where(eq(grinderMethodHints.grinderId, grinderId));
+  if (input.hints.length === 0) return;
+  await tx
+    .insert(grinderMethodHints)
+    .values(input.hints.map((h) => ({ grinderId, methodId: h.methodId, rangeNote: h.rangeNote })));
+}
+
 export function createPgGearStore(db: Db): GearStore {
   async function withHints(rows: (typeof grinders.$inferSelect)[]): Promise<Grinder[]> {
     if (rows.length === 0) return [];
@@ -85,6 +102,51 @@ export function createPgGearStore(db: Db): GearStore {
       return (
         (await withHints(await db.select().from(grinders).where(eq(grinders.id, id))))[0] ?? null
       );
+    },
+    async createGrinder(input) {
+      const id = newId();
+      const updatedAt = new Date();
+      await db.transaction(async (tx) => {
+        await tx.insert(grinders).values({ ...grinderColumns(input), id, updatedAt });
+        await writeHints(tx, id, input);
+      });
+      return { ...input, hints: input.hints.map((h) => ({ ...h })), id, updatedAt };
+    },
+    async updateGrinder(id, input, expectedUpdatedAt) {
+      const updatedAt = new Date(Math.max(Date.now(), expectedUpdatedAt.getTime() + 1));
+      return db.transaction(async (tx) => {
+        const rows = await tx
+          .update(grinders)
+          .set({ ...grinderColumns(input), updatedAt })
+          .where(and(eq(grinders.id, id), eq(grinders.updatedAt, expectedUpdatedAt)))
+          .returning({ id: grinders.id });
+        if (rows.length === 0) {
+          const exists = await tx
+            .select({ id: grinders.id })
+            .from(grinders)
+            .where(eq(grinders.id, id));
+          return exists.length === 0 ? "not_found" : "stale";
+        }
+        await writeHints(tx, id, input);
+        return { ...input, hints: input.hints.map((h) => ({ ...h })), id, updatedAt };
+      });
+    },
+    async deleteGrinder(id) {
+      return db.transaction(async (tx) => {
+        const exists = await tx
+          .select({ id: grinders.id })
+          .from(grinders)
+          .where(eq(grinders.id, id));
+        if (exists.length === 0) return "not_found";
+        const used = await tx
+          .select({ id: brews.id })
+          .from(brews)
+          .where(eq(brews.grinderId, id))
+          .limit(1);
+        if (used.length > 0) return "has_brews";
+        await tx.delete(grinders).where(eq(grinders.id, id));
+        return "deleted";
+      });
     },
     async listMethods(): Promise<Method[]> {
       return db.select().from(methods).orderBy(asc(methods.name));

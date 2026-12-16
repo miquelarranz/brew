@@ -8,6 +8,9 @@ export type AdminRoute = { file: string; path: string; access: AdminAccess };
 
 export const ADMIN_ROUTES: readonly AdminRoute[] = [
   { file: "index.astro", path: "/admin", access: "session" },
+  { file: "grinders/index.astro", path: "/admin/grinders", access: "session" },
+  { file: "grinders/new.astro", path: "/admin/grinders/new", access: "session" },
+  { file: "grinders/[id].astro", path: "/admin/grinders/[id]", access: "session" },
   { file: "login.ts", path: "/admin/login", access: "public" },
   { file: "logout.ts", path: "/admin/logout", access: "public" },
 ];

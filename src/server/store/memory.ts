@@ -3,7 +3,7 @@ import type { BagStore } from "./bag-store";
 import type { BrewStore } from "./brew-store";
 import type { GearStore } from "./gear-store";
 import { SEED_GRINDERS, SEED_METHODS } from "./seed";
-import type { Bag, Brew } from "./types";
+import type { Bag, Brew, Grinder } from "./types";
 
 const copy = <T>(v: T): T => structuredClone(v);
 
@@ -11,17 +11,43 @@ const copy = <T>(v: T): T => structuredClone(v);
 export function createMemoryStores(): { gear: GearStore; bags: BagStore; brews: BrewStore } {
   const bags = new Map<string, Bag>();
   const brews = new Map<string, Brew>();
+  const grinders = new Map<string, Grinder>(SEED_GRINDERS.map((g) => [g.id, copy(g)]));
   let seq = 0;
+  // Strictly increasing so two writes in one millisecond still change `updatedAt`.
+  let lastStamp = 0;
+  const stamp = () => {
+    lastStamp = Math.max(Date.now(), lastStamp + 1);
+    return new Date(lastStamp);
+  };
 
   const gear: GearStore = {
     async listGrinders() {
-      return copy(SEED_GRINDERS);
+      return copy([...grinders.values()].sort((a, b) => a.name.localeCompare(b.name)));
     },
     async getGrinder(id) {
-      return copy(SEED_GRINDERS.find((g) => g.id === id) ?? null);
+      return copy(grinders.get(id) ?? null);
+    },
+    async createGrinder(input) {
+      const grinder: Grinder = { ...copy(input), id: newId(), updatedAt: stamp() };
+      grinders.set(grinder.id, grinder);
+      return copy(grinder);
+    },
+    async updateGrinder(id, input, expectedUpdatedAt) {
+      const found = grinders.get(id);
+      if (!found) return "not_found";
+      if (found.updatedAt.getTime() !== expectedUpdatedAt.getTime()) return "stale";
+      const next: Grinder = { ...copy(input), id, updatedAt: stamp() };
+      grinders.set(id, next);
+      return copy(next);
+    },
+    async deleteGrinder(id) {
+      if (!grinders.has(id)) return "not_found";
+      if ([...brews.values()].some((b) => b.grinderId === id)) return "has_brews";
+      grinders.delete(id);
+      return "deleted";
     },
     async listMethods() {
-      return copy(SEED_METHODS);
+      return copy([...SEED_METHODS].sort((a, b) => a.name.localeCompare(b.name)));
     },
     async getMethod(id) {
       return copy(SEED_METHODS.find((m) => m.id === id) ?? null);

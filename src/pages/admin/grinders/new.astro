@@ -1,0 +1,22 @@
+---
+import GrinderForm from "../../../components/grinder-form.astro";
+import AdminLayout from "../../../layouts/admin-layout.astro";
+import { appRuntime } from "../../../server/runtime";
+
+const grinders = appRuntime().grinders;
+let view = await grinders.blank();
+let errors: Record<string, string> = {};
+if (Astro.request.method === "POST") {
+  const result = await grinders.save(undefined, await Astro.request.formData());
+  if (result.kind === "saved") return Astro.redirect("/admin/grinders", 303);
+  if (result.kind === "invalid") {
+    view = result.view;
+    errors = result.errors;
+    Astro.response.status = result.status;
+  }
+}
+---
+<AdminLayout title="New grinder" heading="New grinder">
+  {Object.keys(errors).length > 0 && <p class="error-message" role="alert">Fix the fields marked below. Nothing was saved.</p>}
+  <GrinderForm view={view} errors={errors} action="/admin/grinders/new" />
+</AdminLayout>
