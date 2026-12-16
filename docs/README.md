@@ -1,4 +1,7 @@
 # Documentation
 
 - [Architecture](architecture.md): layers, migrations, configuration
+- [Authentication](authentication.md)
+- [Deploy](deploy.md): Fly setup, CI deploy, rollback
+- [Backups](backups.md): what is and is not backed up
 - [Decisions](decisions/): architecture decision records (0001 single app on Postgres, 0002 bags with brews are not deleted)
