@@ -5,7 +5,7 @@ Brew is one Astro SSR app on Postgres, deployed on Fly. See `README.md` for the 
 ## Layout
 
 - `src/pages`: Astro pages and thin route files (`health.ts` is `GET /health`)
-- `src/layouts`, `src/styles`: layouts and CSS
+- `src/layouts`, `src/components`, `src/styles`: layouts, components and CSS. `tokens.css` is the only place with raw colours, fonts and radii (a test enforces it). `/styleguide` (dev only) shows the components; see `docs/ui-verification.md`
 - `src/server/handlers`, `services`, `store`, `db`: the server layers
 - `src/server/config.ts`, `check-env.ts`: environment loading, fails fast naming the variable
 - `src/server/auth`, `docs/authentication.md`: single-user admin login (see the doc); new `src/pages/admin` files must be listed in `admin-routes.ts`

@@ -1,0 +1,12 @@
+---
+import StyleguideParts from "../../components/styleguide-parts.astro";
+import BaseLayout from "../../layouts/base-layout.astro";
+
+// Development only: production answers 404.
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+---
+<BaseLayout title="Styleguide">
+  <h1>Styleguide</h1>
+  <p><a class="button button--secondary" href="/styleguide/admin">Admin layout</a></p>
+  <StyleguideParts />
+</BaseLayout>

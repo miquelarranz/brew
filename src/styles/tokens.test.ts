@@ -15,10 +15,10 @@ function files(dir: string): string[] {
 }
 
 const rules: [string, RegExp][] = [
-  ["hex colour", /#[0-9a-fA-F]{3,8}\b(?![^{]*\})/g],
+  ["hex colour", /(?<=[:\s,(])#[0-9a-fA-F]{3,8}(?=[\s;,)])/g],
   ["colour function", /\b(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\(/g],
-  ["font-family literal", /font-family\s*:\s*(?!var\()/g],
-  ["border-radius literal", /border-radius\s*:\s*(?!var\(|0\b|inherit)/g],
+  ["font-family literal", /font-family\s*:\s*(?!\s|var\()/g],
+  ["border-radius literal", /border-radius\s*:\s*(?!\s|var\(|0\b|inherit)/g],
 ];
 
 describe("design tokens", () => {

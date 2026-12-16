@@ -1,0 +1,9 @@
+---
+import StyleguideParts from "../../components/styleguide-parts.astro";
+import AdminLayout from "../../layouts/admin-layout.astro";
+
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+---
+<AdminLayout title="Styleguide" heading="Styleguide: admin">
+  <StyleguideParts />
+</AdminLayout>

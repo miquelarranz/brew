@@ -1,0 +1,50 @@
+---
+import "../styles/admin.css";
+import FontLinks from "../components/font-links.astro";
+
+type Props = { title: string; heading?: string };
+const { title, heading } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, "");
+const links = [
+  { href: "/admin", label: "Home" },
+  { href: "/admin/bags", label: "Bags" },
+  { href: "/admin/gear", label: "Gear" },
+];
+const current = (href: string) =>
+  href === "/admin"
+    ? path === href
+      ? "page"
+      : undefined
+    : path === href || path.startsWith(`${href}/`)
+      ? "page"
+      : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · Admin · Brew</title>
+    <FontLinks />
+  </head>
+  <body class="admin-body">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="admin-header">
+      <a class="admin-site" href="/admin">Brew</a>
+      <slot name="signout">
+        <form class="admin-signout" method="post" action="/admin/logout">
+          <button class="button button--secondary" type="submit">Sign out</button>
+        </form>
+      </slot>
+    </header>
+    <nav class="admin-nav" aria-label="Admin">
+      {links.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
+    </nav>
+    <main id="main" class="admin-main">
+      {heading && <h1>{heading}</h1>}
+      <slot />
+    </main>
+  </body>
+</html>
