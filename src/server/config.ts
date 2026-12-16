@@ -1,0 +1,39 @@
+export type Config = {
+  databaseUrl: string;
+  baseUrl: string;
+  sessionSecret: string;
+};
+
+const REQUIRED = ["DATABASE_URL", "BASE_URL", "SESSION_SECRET"] as const;
+
+export const MIN_SESSION_SECRET_LENGTH = 32;
+
+/** Reads required environment variables; throws one clear error listing every problem. */
+export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
+  const missing: string[] = REQUIRED.filter((name) => !env[name]?.trim());
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variable(s): ${missing.join(", ")}. Copy .env.example to .env.`,
+    );
+  }
+  const sessionSecret = (env.SESSION_SECRET as string).trim();
+  if (sessionSecret.length < MIN_SESSION_SECRET_LENGTH) {
+    throw new Error(`SESSION_SECRET must be at least ${MIN_SESSION_SECRET_LENGTH} characters.`);
+  }
+  return {
+    databaseUrl: (env.DATABASE_URL as string).trim(),
+    baseUrl: (env.BASE_URL as string).trim().replace(/\/+$/, ""),
+    sessionSecret,
+  };
+}
+
+/** For tools that only touch the database (migrations) and must not need the other settings. */
+export function loadDatabaseUrl(env: Record<string, string | undefined> = process.env): string {
+  const url = env.DATABASE_URL?.trim();
+  if (!url) {
+    throw new Error(
+      "Missing required environment variable(s): DATABASE_URL. Copy .env.example to .env.",
+    );
+  }
+  return url;
+}
