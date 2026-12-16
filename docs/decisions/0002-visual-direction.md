@@ -1,37 +1,44 @@
 # 0002: Visual direction
 
-Status: **Accepted.** The owner chose Direction C, Warm Editorial, on 2026-12-16.
+Status: **Accepted.** The owner chose Warm Editorial on 2026-12-16.
 
 ## Context
 
-Brew needs a visual direction before design tokens are built. Design is light-only first and mobile-first (as in books-repository `0007-design-tokens-light-only.md`).
-
-Four directions were drafted from research on specialty roasters and coffee tools (type, palette, photography versus illustration, bag-label conventions, tasting-note typography). Each shows named colours with hex values, two Google Fonts, and mockups of the home screen (current bag and recipe card), the brew-log form at 390 px, and the public bag page. The grind setting and the "next time" note are prominent in every mockup. All text colours meet 4.5:1 contrast.
-
-Artifact: "Brew: visual direction ideas" (https://claude.ai/artifact/3ynrjCrB5YPTgs72k8Aor3, private to the owner).
-
-## Options
-
-| | Direction | Fonts | Key colours |
-|---|---|---|---|
-| A | Kraft & Ink: bag-label graphics, rust stamp | Archivo, IBM Plex Mono | Kraft #EFE4D0, Ink #1C1915, Rust #9C3A12, Tape #F2CF73 |
-| B | Quiet Roastery: Nordic calm, sage green | Instrument Serif, Inter | Oat #F7F6F1, Spruce ink #1E2421, Sage #35553F |
-| C | Warm Editorial: cafe-menu warmth | Fraunces, Nunito Sans | Cream #FAF1E3, Espresso #3A2417, Terracotta #A8431F |
-| D | Colour Block: flat colour, playful | Bricolage Grotesque, DM Mono | Custard #FFF6E5, Plum #2B1840, Tangerine #F28C38, Pink #FFC4DA |
-
-The owner may choose one direction or a mix.
+Brew needs a visual direction before design tokens are built. Four directions were drafted from research on specialty roasters and coffee tools. The owner chose "Warm Editorial". The mockups (home, brew-log form at 390 px, public bag page) are in the artifact "Brew: visual direction ideas", board C (https://claude.ai/artifact/3ynrjCrB5YPTgs72k8Aor3).
 
 ## Decision
 
-Direction C, Warm Editorial, with no changes to its palette or fonts.
+Warm Editorial: cafe-menu warmth, with cream, espresso brown, terracotta and a soft serif. Light only, mobile-first (as in books-repository `0007-design-tokens-light-only.md`).
 
-- Fonts (Google Fonts): Fraunces for headings, names and the grind figure; Nunito Sans for body, labels and numbers.
-- Colours: Cream #FAF1E3 (background), Milk #FFFAF1 (cards), Espresso #3A2417 (text), Roast #6B5445 (secondary text), Terracotta #A8431F (accent text and primary button), Crema #F3D3B6 (next-time note), Line #E4D2BB (borders).
-- The grind setting sits on an Espresso block with Cream text. The "next time" note sits on Crema.
-- Light only, mobile-first. All text pairs are at least 4.5:1.
+### Colours
 
-The other three directions are not adopted.
+| Name | Hex | Use |
+|---|---|---|
+| Cream | #FAF1E3 | page background |
+| Milk | #FFFAF1 | cards, inputs |
+| Espresso | #3A2417 | text, grind block background |
+| Roast | #6B5445 | secondary text |
+| Terracotta | #A8431F | accent text, primary button |
+| Crema | #F3D3B6 | "next time" note background |
+| Line | #E4D2BB | borders, dividers |
+
+### Type (Google Fonts)
+
+- Fraunces (600): headings, bag names, the grind figure, the "next time" text.
+- Nunito Sans (400, 600, 700): body, labels, numbers.
+
+### Guidelines
+
+- The grind setting is the key figure. It sits on an Espresso block with Cream text, in large Fraunces, with the grinder name beside it.
+- The "next time" note sits on a Crema block, in Fraunces at about 20 px, with a small label. It appears on the home recipe card, in the brew-log form and on the public bag page.
+- Recipe figures (dose, water, temperature, time) are shown as a row of four label-and-value pairs.
+- Tasting notes are pills: Cream fill, thin Line border, fully rounded.
+- Cards: Milk fill, 1 px Line border, 16 px radius. No shadows.
+- The primary button is Terracotta with Milk text, at least 48 px tall. Selected chips are Espresso with Cream text.
+- Touch targets are at least 44 px.
+- All text pairs meet 4.5:1. Checked ratios: Espresso on Cream 12.98, Roast on Cream 6.3, Terracotta on Cream 5.38, Milk on Terracotta 5.79, Cream on Espresso 12.98, Espresso on Crema 10.25.
+- No dark mode for now.
 
 ## Consequences
 
-The design tokens ticket can now start. It takes its values from Direction C in the artifact.
+The design tokens ticket can start and takes its values from this record.
