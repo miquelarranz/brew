@@ -23,6 +23,8 @@ jobs:
       DATABASE_URL: postgres://brew:brew@localhost:5432/brew
       BASE_URL: http://localhost:4321
       SESSION_SECRET: ci-only-session-secret-0123456789abcdef
+      ADMIN_USERNAME: ci-admin
+      ADMIN_PASSWORD_HASH: scrypt:16384:8:1:0DZe1X5yQmBJJwv3G_2cug:K0biftkCzFoPmiIzSgGzJf0lAhQb2OQbwYHFjGaeHDgyRCbXecCIP1INO6ApG3SUbUYW9NeYekL2C4QUelUCGQ
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

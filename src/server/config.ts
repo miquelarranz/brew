@@ -2,9 +2,17 @@ export type Config = {
   databaseUrl: string;
   baseUrl: string;
   sessionSecret: string;
+  adminUsername: string;
+  adminPasswordHash: string;
 };
 
-const REQUIRED = ["DATABASE_URL", "BASE_URL", "SESSION_SECRET"] as const;
+const REQUIRED = [
+  "DATABASE_URL",
+  "BASE_URL",
+  "SESSION_SECRET",
+  "ADMIN_USERNAME",
+  "ADMIN_PASSWORD_HASH",
+] as const;
 
 export const MIN_SESSION_SECRET_LENGTH = 32;
 
@@ -24,6 +32,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     databaseUrl: (env.DATABASE_URL as string).trim(),
     baseUrl: (env.BASE_URL as string).trim().replace(/\/+$/, ""),
     sessionSecret,
+    adminUsername: (env.ADMIN_USERNAME as string).trim(),
+    adminPasswordHash: (env.ADMIN_PASSWORD_HASH as string).trim(),
   };
 }
 
