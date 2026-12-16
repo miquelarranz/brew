@@ -1,6 +1,6 @@
 # 0002: Visual direction
 
-Status: **Draft. The choice is pending.** The owner has not chosen yet. Nothing in this record is decided.
+Status: **Accepted.** The owner chose Direction C, Warm Editorial, on 2026-12-16.
 
 ## Context
 
@@ -23,8 +23,15 @@ The owner may choose one direction or a mix.
 
 ## Decision
 
-Pending. The owner said in conversation that they like Direction C (Warm Editorial). This is a stated preference only, not a confirmed choice. To be filled in by the owner: chosen direction (or mix) and any changes to palette or fonts.
+Direction C, Warm Editorial, with no changes to its palette or fonts.
+
+- Fonts (Google Fonts): Fraunces for headings, names and the grind figure; Nunito Sans for body, labels and numbers.
+- Colours: Cream #FAF1E3 (background), Milk #FFFAF1 (cards), Espresso #3A2417 (text), Roast #6B5445 (secondary text), Terracotta #A8431F (accent text and primary button), Crema #F3D3B6 (next-time note), Line #E4D2BB (borders).
+- The grind setting sits on an Espresso block with Cream text. The "next time" note sits on Crema.
+- Light only, mobile-first. All text pairs are at least 4.5:1.
+
+The other three directions are not adopted.
 
 ## Consequences
 
-The design tokens ticket does not start until this record has a decision and its status is changed from Draft.
+The design tokens ticket can now start. It takes its values from Direction C in the artifact.
