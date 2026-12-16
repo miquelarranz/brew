@@ -23,7 +23,7 @@ The owner may choose one direction or a mix.
 
 ## Decision
 
-Pending. To be filled in by the owner: chosen direction (or mix), any changes to palette or fonts.
+Pending. The owner said in conversation that they like Direction C (Warm Editorial). This is a stated preference only, not a confirmed choice. To be filled in by the owner: chosen direction (or mix) and any changes to palette or fonts.
 
 ## Consequences
 
