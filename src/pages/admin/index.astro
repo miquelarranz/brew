@@ -1,9 +1,6 @@
 ---
+import AdminLayout from "../../layouts/admin-layout.astro";
 ---
-<html lang="en">
-  <head><meta charset="utf-8" /><title>Admin</title></head>
-  <body>
-    <h1>Admin</h1>
-    <form method="post" action="/admin/logout"><button type="submit">Sign out</button></form>
-  </body>
-</html>
+<AdminLayout title="Admin" heading="Admin">
+  <p>Signed in.</p>
+</AdminLayout>

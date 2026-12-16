@@ -1,0 +1,121 @@
+/* Shared components. Colours, fonts and radii come from tokens.css. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-field);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button--secondary {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-3) 0;
+  font-weight: 600;
+}
+.field input,
+.field select {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-weight: 400;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-field);
+}
+.field-hint {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.card {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.card > :first-child {
+  margin-top: 0;
+}
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.tag {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.875rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.empty-state {
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+}
+.empty-state h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+}
+
+.error-message {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-accent);
+  font-weight: 600;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-field);
+}
+
+.grind {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-on-block);
+  background: var(--color-block);
+  border-radius: var(--radius-card);
+}
+.grind-figure {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.next-time {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-note);
+  border-radius: var(--radius-card);
+}
+.next-time-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.next-time-text {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.25rem;
+}

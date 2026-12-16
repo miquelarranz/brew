@@ -1,0 +1,26 @@
+---
+import "../styles/global.css";
+import FontLinks from "../components/font-links.astro";
+
+type Props = { title: string; description?: string };
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Brew</title>
+    {description && <meta name="description" content={description} />}
+    <FontLinks />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="site-name" href="/">Brew</a>
+    </header>
+    <main id="main" class="site-main">
+      <slot />
+    </main>
+  </body>
+</html>
