@@ -117,6 +117,15 @@ describe("bag service", () => {
     expect((await service.listOpen()).map((b) => b.id)).not.toContain(created.bag.id);
   });
 
+  it("treats a malformed id as not found without reaching the store", async () => {
+    const { service } = setup();
+    expect(await service.get("xyz")).toBeNull();
+    expect(await service.detail("xyz")).toBeNull();
+    expect(await service.update("xyz", input())).toEqual({ ok: false, notFound: true });
+    expect(await service.finish("xyz")).toEqual({ ok: false, notFound: true });
+    expect(await service.reopen("xyz")).toEqual({ ok: false, notFound: true });
+  });
+
   it("finish reports not found", async () => {
     const { service } = setup();
     expect(await service.finish("nope")).toEqual({ ok: false, notFound: true });

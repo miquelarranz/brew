@@ -8,6 +8,8 @@ export type BagFieldErrors = Partial<Record<keyof BagInput, string>>;
 export type BagResult =
   { ok: true; bag: Bag } | { ok: false; errors: BagFieldErrors } | { ok: false; notFound: true };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isRealDate(iso: string): boolean {
@@ -47,6 +49,7 @@ export function createBagService(
   }
 
   async function setStatus(id: string, status: BagInput["status"]): Promise<BagResult> {
+    if (!UUID.test(id)) return { ok: false, notFound: true };
     const found = await stores.bags.get(id);
     if (!found) return { ok: false, notFound: true };
     const { id: _id, createdAt: _createdAt, ...rest } = found;
@@ -61,7 +64,7 @@ export function createBagService(
       return { ok: true, bag: await stores.bags.create(value) };
     },
     async update(id: string, input: BagInput): Promise<BagResult> {
-      if (!(await stores.bags.get(id))) return { ok: false, notFound: true };
+      if (!UUID.test(id) || !(await stores.bags.get(id))) return { ok: false, notFound: true };
       const { value, errors } = clean(input);
       if (Object.keys(errors).length > 0) return { ok: false, errors };
       const bag = await stores.bags.update(id, value);
@@ -69,7 +72,7 @@ export function createBagService(
     },
     finish: (id: string) => setStatus(id, "finished"),
     reopen: (id: string) => setStatus(id, "open"),
-    get: (id: string) => stores.bags.get(id),
+    get: async (id: string) => (UUID.test(id) ? stores.bags.get(id) : null),
     /** Open bags first, then finished; newest first inside each group. */
     async list(): Promise<Bag[]> {
       const all = await stores.bags.list();
@@ -79,7 +82,7 @@ export function createBagService(
       return (await stores.bags.list()).filter((b) => b.status === "open");
     },
     async detail(id: string): Promise<{ bag: Bag; brews: Brew[] } | null> {
-      const bag = await stores.bags.get(id);
+      const bag = UUID.test(id) ? await stores.bags.get(id) : null;
       if (!bag) return null;
       return { bag, brews: await stores.brews.list({ bagId: id }) };
     },
