@@ -25,6 +25,7 @@ export const SEED_GRINDERS: Grinder[] = [
     settingStep: 1,
     settingLabel: "setting",
     notes: "Hint ranges are rough starting points.",
+    updatedAt: new Date("2026-12-16T00:00:00.000Z"),
     hints: [
       { methodId: ESPRESSO_ID, rangeNote: "5–10" },
       { methodId: V60_ID, rangeNote: "18–25" },

@@ -1,0 +1,55 @@
+---
+import type { GrinderFormView } from "../server/handlers/grinders";
+
+type Props = { view: GrinderFormView; errors?: Record<string, string>; action: string };
+const { view, errors = {}, action } = Astro.props;
+const { draft } = view;
+---
+<form method="post" action={action} novalidate>
+  <input type="hidden" name="version" value={draft.version} />
+
+  <label class="field">Name
+    <input type="text" name="name" value={draft.name} required aria-invalid={errors.name ? "true" : undefined} />
+    {errors.name && <span class="error-message" role="alert">{errors.name}</span>}
+  </label>
+
+  <label class="field">Label
+    <input type="text" name="settingLabel" value={draft.settingLabel} aria-invalid={errors.settingLabel ? "true" : undefined} />
+    <span class="field-hint">What the number is called, for example "setting" or "clicks".</span>
+    {errors.settingLabel && <span class="error-message" role="alert">{errors.settingLabel}</span>}
+  </label>
+
+  <label class="field">Min
+    <input type="text" inputmode="decimal" name="settingMin" value={draft.settingMin} aria-invalid={errors.settingMin ? "true" : undefined} />
+    {errors.settingMin && <span class="error-message" role="alert">{errors.settingMin}</span>}
+  </label>
+  <label class="field">Max
+    <input type="text" inputmode="decimal" name="settingMax" value={draft.settingMax} aria-invalid={errors.settingMax ? "true" : undefined} />
+    {errors.settingMax && <span class="error-message" role="alert">{errors.settingMax}</span>}
+  </label>
+  <label class="field">Step
+    <input type="text" inputmode="decimal" name="settingStep" value={draft.settingStep} aria-invalid={errors.settingStep ? "true" : undefined} />
+    {errors.settingStep && <span class="error-message" role="alert">{errors.settingStep}</span>}
+  </label>
+
+  <p class="field-hint">
+    In a brew this reads as: <strong>{view.preview || "fix the numbers above to see it"}</strong>
+  </p>
+
+  <h2>Range note per method</h2>
+  {view.methods.map((m) => (
+    <label class="field">{m.name}
+      <input type="text" name={`hint_${m.id}`} value={draft.hints[m.id] ?? ""} placeholder="for example 18–25" />
+      {errors[`hint:${m.id}`] && <span class="error-message" role="alert">{errors[`hint:${m.id}`]}</span>}
+    </label>
+  ))}
+
+  <label class="field">Notes
+    <input type="text" name="notes" value={draft.notes} />
+  </label>
+
+  <p>
+    <button class="button" type="submit">Save grinder</button>
+    <a class="button button--secondary" href="/admin/grinders">Cancel</a>
+  </p>
+</form>

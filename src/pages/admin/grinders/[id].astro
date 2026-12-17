@@ -1,0 +1,42 @@
+---
+import GrinderForm from "../../../components/grinder-form.astro";
+import AdminLayout from "../../../layouts/admin-layout.astro";
+import { appRuntime } from "../../../server/runtime";
+
+const grinders = appRuntime().grinders;
+const id = Astro.params.id ?? "";
+const notFound = () => new Response("Not found", { status: 404 });
+
+let view = await grinders.edit(id);
+if (!view) return notFound();
+let errors: Record<string, string> = {};
+let message = "";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  if (form.get("intent") === "delete") {
+    const result = await grinders.remove(id);
+    if (result.kind === "deleted") return Astro.redirect("/admin/grinders", 303);
+    if (result.kind === "not_found") return notFound();
+    message = result.message;
+    Astro.response.status = result.status;
+  } else {
+    const result = await grinders.save(id, form);
+    if (result.kind === "saved") return Astro.redirect("/admin/grinders", 303);
+    if (result.kind === "not_found") return notFound();
+    view = result.view;
+    Astro.response.status = result.status;
+    if (result.kind === "invalid") errors = result.errors;
+    else message = result.message;
+  }
+}
+---
+<AdminLayout title={view.draft.name || "Grinder"} heading={view.draft.name || "Grinder"}>
+  {message && <p class="error-message" role="alert">{message}</p>}
+  {Object.keys(errors).length > 0 && <p class="error-message" role="alert">Fix the fields marked below. Nothing was saved.</p>}
+  <GrinderForm view={view} errors={errors} action={`/admin/grinders/${id}`} />
+  <form method="post" action={`/admin/grinders/${id}`}>
+    <input type="hidden" name="intent" value="delete" />
+    <button class="button button--secondary" type="submit">Delete grinder</button>
+  </form>
+</AdminLayout>

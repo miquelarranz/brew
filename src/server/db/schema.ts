@@ -29,6 +29,9 @@ export const grinders = pgTable("grinder", {
   settingStep: doublePrecision("setting_step").notNull().default(1),
   settingLabel: text("setting_label").notNull().default("setting"),
   notes: text("notes").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .default(sql`date_trunc('milliseconds', current_timestamp)`),
 });
 
 export const grinderMethodHints = pgTable(

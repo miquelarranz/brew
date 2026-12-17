@@ -1,0 +1,28 @@
+---
+import AdminLayout from "../../../layouts/admin-layout.astro";
+import { appRuntime } from "../../../server/runtime";
+
+const { rows } = await appRuntime().grinders.list();
+---
+<AdminLayout title="Grinders" heading="Grinders">
+  {rows.length === 0 ? (
+    <div class="empty-state">
+      <h2>No grinders yet</h2>
+      <p>Add a grinder so brews can record a grind setting.</p>
+      <p><a class="button" href="/admin/grinders/new">Add a grinder</a></p>
+    </div>
+  ) : (
+    <>
+      <p><a class="button" href="/admin/grinders/new">Add a grinder</a></p>
+      {rows.map((g) => (
+        <div class="card">
+          <h2><a href={`/admin/grinders/${g.id}`}>{g.name}</a></h2>
+          <p>{g.range}</p>
+          {g.hints.length > 0 && (
+            <ul>{g.hints.map((h) => <li>{h.method}: {h.rangeNote}</li>)}</ul>
+          )}
+        </div>
+      ))}
+    </>
+  )}
+</AdminLayout>

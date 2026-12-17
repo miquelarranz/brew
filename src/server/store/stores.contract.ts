@@ -3,7 +3,7 @@ import type { BagStore } from "./bag-store";
 import type { BrewStore } from "./brew-store";
 import type { GearStore } from "./gear-store";
 import { ENCORE_ESP_ID, ESPRESSO_ID, V60_ID } from "./seed";
-import type { BagInput, BrewInput } from "./types";
+import type { BagInput, BrewInput, GrinderInput } from "./types";
 
 export type Stores = { gear: GearStore; bags: BagStore; brews: BrewStore };
 
@@ -16,6 +16,17 @@ export const bagInput = (over: Partial<BagInput> = {}): BagInput => ({
   roastDate: "2026-12-01",
   status: "open",
   notes: "",
+  ...over,
+});
+
+export const grinderInput = (over: Partial<GrinderInput> = {}): GrinderInput => ({
+  name: "Comandante C40",
+  settingMin: 0,
+  settingMax: 30,
+  settingStep: 1,
+  settingLabel: "clicks",
+  notes: "",
+  hints: [{ methodId: V60_ID, rangeNote: "20–26" }],
   ...over,
 });
 
@@ -64,6 +75,55 @@ export function storesContract(name: string, setup: () => Promise<Stores>) {
       expect((await s.gear.getMethod(V60_ID))?.name).toBe("V60");
       expect(await s.gear.getMethod("00000000-0000-4000-8000-0000000000ff")).toBeNull();
       expect(await s.gear.getGrinder("00000000-0000-4000-8000-0000000000ff")).toBeNull();
+    });
+
+    it("creates, edits and lists grinders", async () => {
+      const created = await s.gear.createGrinder(grinderInput());
+      expect(await s.gear.getGrinder(created.id)).toEqual(created);
+      expect((await s.gear.listGrinders()).map((g) => g.name)).toEqual([
+        "Baratza Encore ESP",
+        "Comandante C40",
+      ]);
+      const saved = await s.gear.updateGrinder(
+        created.id,
+        grinderInput({ name: "Comandante C40 MK4", hints: [] }),
+        created.updatedAt,
+      );
+      expect(saved).toMatchObject({ name: "Comandante C40 MK4", hints: [] });
+      expect(saved).not.toBe("stale");
+      if (typeof saved === "string") throw new Error(saved);
+      expect(saved.updatedAt.getTime()).toBeGreaterThan(created.updatedAt.getTime());
+      expect((await s.gear.getGrinder(created.id))?.hints).toEqual([]);
+    });
+
+    it("refuses a grinder save from an outdated copy and saves nothing", async () => {
+      const created = await s.gear.createGrinder(grinderInput());
+      await s.gear.updateGrinder(created.id, grinderInput({ notes: "first" }), created.updatedAt);
+      const result = await s.gear.updateGrinder(
+        created.id,
+        grinderInput({ notes: "second" }),
+        created.updatedAt,
+      );
+      expect(result).toBe("stale");
+      expect((await s.gear.getGrinder(created.id))?.notes).toBe("first");
+      expect(
+        await s.gear.updateGrinder(
+          "00000000-0000-4000-8000-0000000000ff",
+          grinderInput(),
+          created.updatedAt,
+        ),
+      ).toBe("not_found");
+    });
+
+    it("deletes a grinder only while no brew uses it", async () => {
+      const spare = await s.gear.createGrinder(grinderInput());
+      expect(await s.gear.deleteGrinder(spare.id)).toBe("deleted");
+      expect(await s.gear.getGrinder(spare.id)).toBeNull();
+      expect(await s.gear.deleteGrinder(spare.id)).toBe("not_found");
+      const bag = await s.bags.create(bagInput());
+      await s.brews.create(brewInput(bag.id));
+      expect(await s.gear.deleteGrinder(ENCORE_ESP_ID)).toBe("has_brews");
+      expect(await s.gear.getGrinder(ENCORE_ESP_ID)).not.toBeNull();
     });
 
     it("creates, reads, updates and lists bags", async () => {

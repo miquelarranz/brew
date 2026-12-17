@@ -4,8 +4,7 @@ export type Method = { id: string; slug: string; name: string; kind: MethodKind;
 
 export type GrinderHint = { methodId: string; rangeNote: string };
 
-export type Grinder = {
-  id: string;
+export type GrinderInput = {
   name: string;
   settingMin: number;
   settingMax: number;
@@ -14,6 +13,9 @@ export type Grinder = {
   notes: string;
   hints: GrinderHint[];
 };
+
+/** `updatedAt` is millisecond precise so it survives a round trip through a form. */
+export type Grinder = GrinderInput & { id: string; updatedAt: Date };
 
 export type BagStatus = "open" | "finished";
 
