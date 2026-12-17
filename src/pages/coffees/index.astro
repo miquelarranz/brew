@@ -1,0 +1,30 @@
+---
+import BagSummary from "../../components/bag-summary.astro";
+import BaseLayout from "../../layouts/base-layout.astro";
+import { publicSite } from "../../server/runtime";
+
+const site = publicSite();
+const { current, past } = await site.coffees();
+---
+<BaseLayout
+  title="Coffees"
+  description="Every bag of coffee brewed, current and past."
+  canonical={`${site.baseUrl}/coffees`}
+>
+  <h1>Coffees</h1>
+  <h2>Drinking now</h2>
+  {current.length === 0 ? (
+    <div class="empty-state"><p>No coffee open right now.</p></div>
+  ) : (
+    <div class="list">{current.map((bag) => <BagSummary bag={bag} />)}</div>
+  )}
+  <h2>Past coffees</h2>
+  {past.length === 0 ? (
+    <div class="empty-state"><p>No finished coffees yet.</p></div>
+  ) : (
+    <div class="list">{past.map((bag) => <BagSummary bag={bag} />)}</div>
+  )}
+</BaseLayout>
+<style>
+  .list { display: grid; gap: var(--space-3); }
+</style>

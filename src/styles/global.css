@@ -70,3 +70,12 @@ a {
   align-items: center;
   min-height: var(--target);
 }
+
+.site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.site-nav a {
+  margin-left: var(--space-3);
+}

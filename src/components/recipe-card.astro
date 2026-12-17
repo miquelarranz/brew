@@ -1,0 +1,35 @@
+---
+import { ratioLabel } from "../server/services/brews";
+import type { PublicRecipe } from "../server/services/public-site";
+
+type Props = { recipe: PublicRecipe };
+const { recipe } = Astro.props;
+const ratio = ratioLabel(recipe.doseG, recipe.waterG ?? recipe.yieldG);
+const time =
+  recipe.totalTimeS === null
+    ? ""
+    : `${Math.floor(recipe.totalTimeS / 60)}:${String(recipe.totalTimeS % 60).padStart(2, "0")}`;
+---
+<article class="card recipe">
+  <h3>{recipe.method}</h3>
+  <p class="grind"><span class="grind-figure">{recipe.grindSetting}</span> <span>on {recipe.grinder}</span></p>
+  <ul class="recipe-facts">
+    <li>{recipe.doseG} g coffee</li>
+    {recipe.waterG !== null && <li>{recipe.waterG} g water</li>}
+    {recipe.yieldG !== null && <li>{recipe.yieldG} g yield</li>}
+    {ratio && <li>{ratio}</li>}
+    {recipe.waterTempC !== null && <li>{recipe.waterTempC} °C</li>}
+    {time && <li>{time}</li>}
+  </ul>
+  {recipe.pourSteps.length > 0 && (
+    <ol class="recipe-steps">
+      {recipe.pourSteps.map((s) => (
+        <li>{s.startS} s: to {s.targetTotalG} g{s.note ? `, ${s.note}` : ""}</li>
+      ))}
+    </ol>
+  )}
+</article>
+<style>
+  .recipe-facts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+  .recipe-steps { padding-left: var(--space-4); }
+</style>

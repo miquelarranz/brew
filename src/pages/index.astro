@@ -1,7 +1,40 @@
 ---
+import BagSummary from "../components/bag-summary.astro";
+import RecipeCard from "../components/recipe-card.astro";
 import BaseLayout from "../layouts/base-layout.astro";
+import { publicSite } from "../server/runtime";
+
+const site = publicSite();
+const { current, past } = await site.home();
 ---
-<BaseLayout title="Home">
+<BaseLayout
+  title="Brew"
+  description="The coffees being drunk and the recipes that worked."
+  canonical={`${site.baseUrl}/`}
+>
   <h1>Brew</h1>
-  <p>Coming soon.</p>
+  <p>The coffees being drunk and the recipes that worked.</p>
+  <h2>Drinking now</h2>
+  {current ? (
+    <>
+      <BagSummary bag={current.bag} />
+      {current.recipes.length === 0 ? (
+        <p class="field-hint">No recipe picked for this coffee yet.</p>
+      ) : (
+        <div class="recipes">{current.recipes.map((recipe) => <RecipeCard recipe={recipe} />)}</div>
+      )}
+    </>
+  ) : (
+    <div class="empty-state"><p>No coffee open right now.</p></div>
+  )}
+  {past.length > 0 && (
+    <>
+      <h2>Past coffees</h2>
+      <div class="recipes">{past.slice(0, 3).map((bag) => <BagSummary bag={bag} />)}</div>
+      <p><a href="/coffees">All coffees</a></p>
+    </>
+  )}
 </BaseLayout>
+<style>
+  .recipes { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+</style>

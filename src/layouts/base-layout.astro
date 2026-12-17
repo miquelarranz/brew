@@ -2,8 +2,8 @@
 import "../styles/global.css";
 import FontLinks from "../components/font-links.astro";
 
-type Props = { title: string; description?: string };
-const { title, description } = Astro.props;
+type Props = { title: string; description?: string; canonical?: string; noindex?: boolean };
+const { title, description, canonical, noindex } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -12,12 +12,27 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Brew</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && (
+      <>
+        <meta property="og:site_name" content="Brew" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:url" content={canonical} />
+        {description && <meta property="og:description" content={description} />}
+        <meta name="twitter:card" content="summary" />
+      </>
+    )}
     <FontLinks />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="site-name" href="/">Brew</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/coffees">Coffees</a>
+      </nav>
     </header>
     <main id="main" class="site-main">
       <slot />
