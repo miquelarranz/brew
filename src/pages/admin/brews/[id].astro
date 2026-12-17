@@ -1,0 +1,32 @@
+---
+import BrewForm from "../../../components/brew-form.astro";
+import AdminLayout from "../../../layouts/admin-layout.astro";
+import { brews } from "../../../server/runtime";
+import type { FieldErrors } from "../../../server/services/brew-validation";
+
+const { id = "" } = Astro.params;
+const notFound = () => new Response("Not found", { status: 404 });
+
+let view = await brews().edit(id);
+if (!view) return notFound();
+let errors: FieldErrors = {};
+let message = "";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData().catch(() => new FormData());
+  const result = await brews().update(id, form);
+  if (result.kind === "saved") return Astro.redirect(`/admin/bags/${result.bagId}`, 303);
+  if (result.kind === "not_found") return notFound();
+  view = result.view;
+  if (result.kind === "invalid") {
+    errors = result.errors;
+    Astro.response.status = result.status;
+  } else if (result.kind === "conflict") {
+    message = result.message;
+    Astro.response.status = result.status;
+  }
+}
+---
+<AdminLayout title="Brew" heading={`${view.method.name}: ${view.bag.name}`}>
+  <BrewForm view={view} errors={errors} message={message} action={Astro.url.pathname} />
+</AdminLayout>

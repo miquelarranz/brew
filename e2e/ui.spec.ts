@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const widths = [390, 1280];
 // Public pages. Add admin pages here as they land.
-const pages = ["/"];
+const pages = ["/", "/coffees"];
 
 for (const path of pages) {
   for (const width of widths) {

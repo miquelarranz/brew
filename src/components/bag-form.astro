@@ -1,0 +1,42 @@
+---
+import type { BagFieldErrors } from "../server/services/bags";
+import type { BagInput } from "../server/store/types";
+
+type Props = { values: BagInput; errors?: BagFieldErrors; action: string; submitLabel: string };
+const { values, errors = {}, action, submitLabel } = Astro.props;
+
+const text = [
+  ["roaster", "Roaster"],
+  ["name", "Name"],
+  ["origin", "Origin"],
+  ["process", "Process"],
+  ["variety", "Variety"],
+] as const;
+---
+<form method="post" action={action} novalidate>
+  {text.map(([key, label]) => (
+    <label class="field">
+      {label}{key === "name" ? "" : " (optional)"}
+      <input name={key} value={values[key]} aria-invalid={errors[key] ? "true" : undefined} aria-describedby={errors[key] ? `${key}-error` : undefined} />
+      {errors[key] && <span class="error-message" id={`${key}-error`}>{errors[key]}</span>}
+    </label>
+  ))}
+  <label class="field">
+    Roast date (optional)
+    <input type="date" name="roastDate" value={values.roastDate ?? ""} aria-invalid={errors.roastDate ? "true" : undefined} aria-describedby={errors.roastDate ? "roastDate-error" : undefined} />
+    {errors.roastDate && <span class="error-message" id="roastDate-error">{errors.roastDate}</span>}
+  </label>
+  <label class="field">
+    Status
+    <select name="status">
+      <option value="open" selected={values.status === "open"}>Open</option>
+      <option value="finished" selected={values.status === "finished"}>Finished</option>
+    </select>
+    {errors.status && <span class="error-message">{errors.status}</span>}
+  </label>
+  <label class="field">
+    Notes (optional)
+    <input name="notes" value={values.notes} />
+  </label>
+  <button class="button" type="submit">{submitLabel}</button>
+</form>

@@ -1,0 +1,57 @@
+---
+import NotFound from "../../components/not-found.astro";
+import RecipeCard from "../../components/recipe-card.astro";
+import BaseLayout from "../../layouts/base-layout.astro";
+import { publicSite } from "../../server/runtime";
+
+const site = publicSite();
+const found = await site.coffee(Astro.params.id ?? "");
+---
+{found ? (
+  <BaseLayout
+    title={found.bag.name}
+    description={site.bagDescription(found.bag)}
+    canonical={`${site.baseUrl}/coffees/${found.bag.id}`}
+  >
+    <h1>{found.bag.name}</h1>
+    <p>
+      <span class="tag">{found.bag.status === "open" ? "Drinking now" : "Finished"}</span>
+    </p>
+    <dl class="facts">
+      {found.bag.roaster && <><dt>Roaster</dt><dd>{found.bag.roaster}</dd></>}
+      {found.bag.origin && <><dt>Origin</dt><dd>{found.bag.origin}</dd></>}
+      {found.bag.process && <><dt>Process</dt><dd>{found.bag.process}</dd></>}
+      {found.bag.variety && <><dt>Variety</dt><dd>{found.bag.variety}</dd></>}
+      {found.bag.roastDate && <><dt>Roasted</dt><dd><time datetime={found.bag.roastDate}>{found.bag.roastDate}</time></dd></>}
+    </dl>
+    {found.bag.notes && <p>{found.bag.notes}</p>}
+    <h2>Best recipes</h2>
+    {found.recipes.length === 0 ? (
+      <div class="empty-state"><p>No recipe picked for this coffee yet.</p></div>
+    ) : (
+      <div class="stack">{found.recipes.map((recipe) => <RecipeCard recipe={recipe} />)}</div>
+    )}
+    {found.tastingNotes.length > 0 && (
+      <>
+        <h2>Tasting notes</h2>
+        <ul class="notes">
+          {found.tastingNotes.map((n) => (
+            <li class="card">
+              <p>{n.text}</p>
+              <p class="field-hint"><time datetime={n.brewedAt.toISOString()}>{n.brewedAt.toISOString().slice(0, 10)}</time></p>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    <p><a href="/coffees">All coffees</a></p>
+  </BaseLayout>
+) : (
+  <NotFound />
+)}
+<style>
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); }
+  .facts dt { font-weight: 600; }
+  .facts dd { margin: 0; }
+  .stack, .notes { display: grid; gap: var(--space-3); list-style: none; padding: 0; }
+</style>

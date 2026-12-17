@@ -1,0 +1,12 @@
+---
+import BaseLayout from "../layouts/base-layout.astro";
+
+Astro.response.status = 404;
+---
+<BaseLayout title="Not found" noindex>
+  <div class="empty-state">
+    <h1>Not found</h1>
+    <p>That page does not exist.</p>
+    <p><a class="button" href="/coffees">See the coffees</a></p>
+  </div>
+</BaseLayout>

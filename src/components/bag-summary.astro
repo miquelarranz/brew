@@ -1,0 +1,12 @@
+---
+import type { PublicBag } from "../server/services/public-site";
+
+type Props = { bag: PublicBag; heading?: "h2" | "h3" };
+const { bag, heading: H = "h3" } = Astro.props;
+const line = [bag.roaster, bag.origin, bag.process, bag.variety].filter(Boolean).join(" · ");
+---
+<article class="card">
+  <H><a href={`/coffees/${bag.id}`}>{bag.name}</a></H>
+  {line && <p class="field-hint">{line}</p>}
+  {bag.roastDate && <p class="field-hint">Roasted <time datetime={bag.roastDate}>{bag.roastDate}</time></p>}
+</article>

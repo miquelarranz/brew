@@ -1,0 +1,33 @@
+---
+import BagForm from "../../../components/bag-form.astro";
+import AdminLayout from "../../../layouts/admin-layout.astro";
+import { bags } from "../../../server/runtime";
+import type { BagInput } from "../../../server/store/types";
+
+let values: BagInput = {
+  roaster: "",
+  name: "",
+  origin: "",
+  process: "",
+  variety: "",
+  roastDate: null,
+  status: "open",
+  notes: "",
+};
+let errors = {};
+let status = 200;
+if (Astro.request.method === "POST") {
+  const outcome = await bags().create(Astro.request);
+  if (outcome.kind === "redirect") return Astro.redirect(outcome.location, 303);
+  if (outcome.kind === "invalid") {
+    values = outcome.values;
+    errors = outcome.errors;
+    status = 400;
+  }
+}
+Astro.response.status = status;
+---
+<AdminLayout title="New bag" heading="New bag">
+  <BagForm values={values} errors={errors} action="/admin/bags/new" submitLabel="Save bag" />
+  <p><a href="/admin/bags">Back to bags</a></p>
+</AdminLayout>
