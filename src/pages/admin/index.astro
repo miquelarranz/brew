@@ -1,6 +1,63 @@
 ---
+import RecipeCard from "../../components/recipe-card.astro";
 import AdminLayout from "../../layouts/admin-layout.astro";
+import { home } from "../../server/runtime";
+
+const screen = await home().view(Astro.url.searchParams.get("bag"));
+const { bag } = screen;
 ---
-<AdminLayout title="Admin" heading="Admin">
-  <p>Signed in.</p>
+<AdminLayout title="Home" heading="Home">
+  {!bag ? (
+    <div class="empty-state">
+      <h2>No open bag</h2>
+      <p>Add the coffee you are brewing to see its best recipes here.</p>
+      <p><a class="button" href="/admin/bags/new">Add a bag</a></p>
+    </div>
+  ) : (
+    <>
+      <section aria-labelledby="bag-title" class="bag">
+        <h2 id="bag-title">{bag.name}</h2>
+        <p class="field-hint">
+          {[bag.roaster, screen.daysLabel].filter(Boolean).join(" · ")}
+        </p>
+        {screen.openBags.length > 1 && (
+          <nav aria-label="Open bags" class="bag-switch">
+            {screen.openBags.map((b) => (
+              <a class="button button--secondary" href={`/admin?bag=${b.id}`} aria-current={b.id === bag.id ? "true" : undefined}>{b.name}</a>
+            ))}
+          </nav>
+        )}
+      </section>
+      {screen.recipes.length === 0 ? (
+        <div class="empty-state">
+          <h2>No brews yet</h2>
+          <p>Log the first brew of this bag to see its recipe here.</p>
+          <p><a class="button" href={screen.logHref}>Log the first brew</a></p>
+        </div>
+      ) : (
+        <div class="recipes">
+          {screen.recipes.map((r) => <RecipeCard recipe={r} />)}
+        </div>
+      )}
+      {screen.recent.length > 0 && (
+        <section aria-labelledby="recent-title">
+          <h2 id="recent-title">Last brews</h2>
+          <ul class="recent">
+            {screen.recent.map((b) => (
+              <li>
+                <a href={`/admin/brews/${b.id}`}><time datetime={b.brewedAt.toISOString()}>{b.brewedAt.toISOString().slice(0, 10)}</time></a>
+                · {b.doseG} g · setting {b.grindSetting}{b.rating !== null ? ` · rated ${b.rating}` : ""}{b.isBest ? " · best" : ""}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )}
 </AdminLayout>
+<style>
+  .recipes { display: grid; gap: var(--space-4); }
+  .bag-switch { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .bag-switch a[aria-current="true"] { font-weight: 700; text-decoration: underline; }
+  .recent { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+</style>

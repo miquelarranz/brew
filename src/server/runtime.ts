@@ -3,9 +3,11 @@ import { createDb } from "./db/client";
 import { type BagHandlers, createBagHandlers } from "./handlers/bags";
 import { type BrewHandlers, createBrewHandlers } from "./handlers/brews";
 import { createGrinderHandlers } from "./handlers/grinders";
+import { createHomeHandlers, type HomeHandlers } from "./handlers/home";
 import { createBagService } from "./services/bags";
 import { createBrewService } from "./services/brews";
 import { createGrinderService } from "./services/grinders";
+import { createHomeService } from "./services/home";
 import { createPgBagStore, createPgBrewStore, createPgGearStore } from "./store/pg";
 
 /** Wires the database, stores, services and handlers once per process. */
@@ -18,6 +20,7 @@ function createRuntime() {
     grinders: createGrinderHandlers(createGrinderService(stores)),
     bags: createBagHandlers(createBagService(stores)),
     brews: createBrewHandlers(createBrewService(stores)),
+    home: createHomeHandlers(createHomeService(stores)),
   };
 }
 
@@ -33,4 +36,8 @@ export function bags(): BagHandlers {
 
 export function brews(): BrewHandlers {
   return appRuntime().brews;
+}
+
+export function home(): HomeHandlers {
+  return appRuntime().home;
 }
