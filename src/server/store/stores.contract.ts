@@ -165,7 +165,7 @@ export function storesContract(name: string, setup: () => Promise<Stores>) {
         ],
       });
       const created = await s.brews.create(input);
-      expect(created).toEqual({ id: created.id, ...input });
+      expect(created).toEqual({ id: created.id, ...input, updatedAt: created.updatedAt });
       expect(await s.brews.get(created.id)).toEqual(created);
       expect(await s.brews.get("00000000-0000-4000-8000-0000000000ff")).toBeNull();
     });
@@ -180,7 +180,7 @@ export function storesContract(name: string, setup: () => Promise<Stores>) {
         puckPrep: "WDT, tamp",
       });
       const created = await s.brews.create(input);
-      expect(await s.brews.get(created.id)).toEqual({ id: created.id, ...input });
+      expect(await s.brews.get(created.id)).toEqual(created);
     });
 
     it("lists brews newest first and filters by bag", async () => {
@@ -206,11 +206,34 @@ export function storesContract(name: string, setup: () => Promise<Stores>) {
         rating: 5,
         pourSteps: [{ startS: 0, targetTotalG: 60, note: "" }],
       });
-      expect(await s.brews.update(created.id, next)).toEqual({ id: created.id, ...next });
-      expect((await s.brews.get(created.id))?.pourSteps).toEqual(next.pourSteps);
-      expect(await s.brews.update("00000000-0000-4000-8000-0000000000ff", next)).toBeNull();
+      const saved = await s.brews.update(created.id, next, created.updatedAt);
+      expect(saved).toMatchObject({ id: created.id, ...next });
+      expect(saved).not.toBe("stale");
+      expect(await s.brews.get(created.id)).toEqual(saved);
+      expect(
+        await s.brews.update("00000000-0000-4000-8000-0000000000ff", next, created.updatedAt),
+      ).toBe("not_found");
       expect(await s.brews.delete(created.id)).toBe(true);
       expect(await s.brews.delete(created.id)).toBe(false);
+    });
+
+    it("refuses an update from a stale copy and keeps the stored brew", async () => {
+      const bag = await s.bags.create(bagInput());
+      const created = await s.brews.create(brewInput(bag.id, { rating: 3 }));
+      const first = await s.brews.update(
+        created.id,
+        brewInput(bag.id, { rating: 4 }),
+        created.updatedAt,
+      );
+      if (typeof first === "string") throw new Error("expected a saved brew");
+      expect(first.updatedAt.getTime()).toBeGreaterThan(created.updatedAt.getTime());
+      const stale = await s.brews.update(
+        created.id,
+        brewInput(bag.id, { rating: 5 }),
+        created.updatedAt,
+      );
+      expect(stale).toBe("stale");
+      expect((await s.brews.get(created.id))?.rating).toBe(4);
     });
 
     it("clears is_best on other brews of the same bag and method only", async () => {
@@ -227,7 +250,7 @@ export function storesContract(name: string, setup: () => Promise<Stores>) {
       expect((await s.brews.get(otherMethod.id))?.isBest).toBe(true);
       expect((await s.brews.get(otherBagBrew.id))?.isBest).toBe(true);
       const plain = await s.brews.create(brewInput(bag.id));
-      await s.brews.update(plain.id, brewInput(bag.id, { isBest: true }));
+      await s.brews.update(plain.id, brewInput(bag.id, { isBest: true }), plain.updatedAt);
       expect((await s.brews.get(second.id))?.isBest).toBe(false);
       expect((await s.brews.get(plain.id))?.isBest).toBe(true);
     });

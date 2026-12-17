@@ -88,6 +88,9 @@ export const brews = pgTable("brew", {
   isBest: boolean("is_best").notNull().default(false),
   brewedAt: timestamp("brewed_at", { withTimezone: true }).notNull(),
   puckPrep: text("puck_prep").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .default(sql`date_trunc('milliseconds', current_timestamp)`),
 });
 
 export const brewPourSteps = pgTable(

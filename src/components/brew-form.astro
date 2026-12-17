@@ -1,0 +1,179 @@
+---
+import type { BrewFormView } from "../server/handlers/brews";
+import type { FieldErrors } from "../server/services/brew-validation";
+
+type Props = { view: BrewFormView; errors?: FieldErrors; message?: string; action: string };
+const { view, errors = {}, message = "", action } = Astro.props;
+const { draft, method, bag } = view;
+const pourOver = method.kind === "pour_over";
+const editing = view.id !== undefined;
+const invalid = (k: keyof FieldErrors) => (errors[k] ? "true" : undefined);
+const describedBy = (k: keyof FieldErrors) => (errors[k] ? `${k}-error` : undefined);
+---
+{message && <p class="error-message" role="alert">{message}</p>}
+{Object.keys(errors).length > 0 && <p class="error-message" role="alert">Fix the fields marked below. Nothing was saved.</p>}
+
+{!editing && !view.prefilled && (
+  <p class="method-switch">
+    {view.methods.map((m) => (
+      m.id === method.id
+        ? <span class="tag">{m.name}</span>
+        : <a class="button button--secondary" href={`/admin/bags/${bag.id}/brews/new?method=${m.slug}`}>{m.name}</a>
+    ))}
+  </p>
+)}
+{view.prefilled && <p class="field-hint">Prefilled from your last {method.name} brew of this bag. Rating and tasting notes start empty.</p>}
+
+<form method="post" action={action} novalidate class="brew-form" data-brew-form>
+  <input type="hidden" name="version" value={draft.version} />
+  <input type="hidden" name="methodId" value={method.id} />
+
+  <label class="field">Grinder
+    <select name="grinderId" aria-invalid={invalid("grinderId")}>
+      {view.grinders.map((g) => <option value={g.id} selected={g.id === view.grinder.id}>{g.name}</option>)}
+    </select>
+    {errors.grinderId && <span class="error-message" id="grinderId-error">{errors.grinderId}</span>}
+  </label>
+
+  <label class="field">Grind {view.grinder.settingLabel}
+    <input type="number" name="grindSetting" value={draft.grindSetting} min={view.grindAttrs.min} max={view.grindAttrs.max} step={view.grindAttrs.step} inputmode="decimal" required aria-invalid={invalid("grindSetting")} aria-describedby={describedBy("grindSetting")} />
+    <span class="field-hint">{view.settingText}{view.rangeNote ? `. Usual for ${method.name}: ${view.rangeNote}` : ""}</span>
+    {errors.grindSetting && <span class="error-message" id="grindSetting-error">{errors.grindSetting}</span>}
+  </label>
+
+  <label class="field">Dose (g)
+    <input type="number" name="doseG" value={draft.doseG} min="0" step="0.1" inputmode="decimal" required data-dose aria-invalid={invalid("doseG")} aria-describedby={describedBy("doseG")} />
+    {errors.doseG && <span class="error-message" id="doseG-error">{errors.doseG}</span>}
+  </label>
+
+  {pourOver ? (
+    <label class="field">Water (g)
+      <input type="number" name="waterG" value={draft.waterG} min="0" step="1" inputmode="decimal" required data-out aria-invalid={invalid("waterG")} aria-describedby={describedBy("waterG")} />
+      {errors.waterG && <span class="error-message" id="waterG-error">{errors.waterG}</span>}
+    </label>
+  ) : (
+    <label class="field">Yield out (g)
+      <input type="number" name="yieldG" value={draft.yieldG} min="0" step="0.1" inputmode="decimal" required data-out aria-invalid={invalid("yieldG")} aria-describedby={describedBy("yieldG")} />
+      {errors.yieldG && <span class="error-message" id="yieldG-error">{errors.yieldG}</span>}
+    </label>
+  )}
+  <p class="field-hint">Ratio: <strong data-ratio>{view.ratio || "enter dose and " + (pourOver ? "water" : "yield")}</strong></p>
+
+  <label class="field">Temperature (°C){pourOver ? "" : ", if known"}
+    <input type="number" name="waterTempC" value={draft.waterTempC} min="0" max="100" step="0.5" inputmode="decimal" aria-invalid={invalid("waterTempC")} aria-describedby={describedBy("waterTempC")} />
+    {errors.waterTempC && <span class="error-message" id="waterTempC-error">{errors.waterTempC}</span>}
+  </label>
+
+  <label class="field">Total time (s)
+    <input type="number" name="totalTimeS" value={draft.totalTimeS} min="0" step="1" inputmode="numeric" aria-invalid={invalid("totalTimeS")} aria-describedby={describedBy("totalTimeS")} />
+    {errors.totalTimeS && <span class="error-message" id="totalTimeS-error">{errors.totalTimeS}</span>}
+  </label>
+
+  {pourOver ? (
+    <fieldset class="steps" data-steps>
+      <legend>Pour steps</legend>
+      {errors.pourSteps && <p class="error-message" id="pourSteps-error" role="alert">{errors.pourSteps}</p>}
+      <ol class="step-list" data-step-list>
+        {draft.steps.map((s, i) => (
+          <li class="step" data-step>
+            <label class="field">At (s)
+              <input type="number" name="stepStart" value={s.startS} min="0" step="1" inputmode="numeric" />
+            </label>
+            <label class="field">Up to (g)
+              <input type="number" name="stepTarget" value={s.targetTotalG} min="0" step="1" inputmode="decimal" />
+            </label>
+            <label class="field">Note
+              <input type="text" name="stepNote" value={s.note} />
+            </label>
+            <button class="button button--secondary" type="submit" name="intent" value={`remove_step:${i}`} data-remove-step>Remove step {i + 1}</button>
+          </li>
+        ))}
+      </ol>
+      <button class="button button--secondary" type="submit" name="intent" value="add_step" data-add-step>Add pour step</button>
+    </fieldset>
+  ) : (
+    <label class="field">Puck prep
+      <input type="text" name="puckPrep" value={draft.puckPrep} placeholder="for example WDT, 2 taps, tamp" aria-invalid={invalid("puckPrep")} />
+      <span class="field-hint">The Sage Bambino Plus has no grind or dose control, so note what you did to the puck.</span>
+      {errors.puckPrep && <span class="error-message" id="puckPrep-error">{errors.puckPrep}</span>}
+    </label>
+  )}
+
+  <label class="field">Brewed at (UTC)
+    <input type="datetime-local" name="brewedAt" value={draft.brewedAt} aria-invalid={invalid("brewedAt")} aria-describedby={describedBy("brewedAt")} />
+    <span class="field-hint">Leave empty to stamp the time when you save.</span>
+    {errors.brewedAt && <span class="error-message" id="brewedAt-error">{errors.brewedAt}</span>}
+  </label>
+
+  <label class="field">Rating (1–5)
+    <input type="number" name="rating" value={draft.rating} min="1" max="5" step="1" inputmode="numeric" aria-invalid={invalid("rating")} aria-describedby={describedBy("rating")} />
+    {errors.rating && <span class="error-message" id="rating-error">{errors.rating}</span>}
+  </label>
+
+  <label class="field">Tasting notes
+    <textarea name="tastingNotes" rows="3">{draft.tastingNotes}</textarea>
+  </label>
+
+  <label class="field">Next time try…
+    <textarea name="nextTime" rows="2">{draft.nextTime}</textarea>
+  </label>
+
+  <label class="check">
+    <input type="checkbox" name="isBest" checked={draft.isBest} />
+    Best {method.name} brew of this bag
+  </label>
+
+  <p>
+    <button class="button" type="submit">{editing ? "Save changes" : "Save brew"}</button>
+    <a class="button button--secondary" href={`/admin/bags/${bag.id}`}>Cancel</a>
+  </p>
+</form>
+
+<template data-step-template>
+  <li class="step" data-step>
+    <label class="field">At (s)<input type="number" name="stepStart" min="0" step="1" inputmode="numeric" /></label>
+    <label class="field">Up to (g)<input type="number" name="stepTarget" min="0" step="1" inputmode="decimal" /></label>
+    <label class="field">Note<input type="text" name="stepNote" /></label>
+    <button class="button button--secondary" type="button" data-remove-step>Remove step</button>
+  </li>
+</template>
+
+<script>
+  // Progressive enhancement: the form saves and edits steps without this.
+  const form = document.querySelector<HTMLFormElement>("[data-brew-form]");
+  if (form) {
+    const dose = form.querySelector<HTMLInputElement>("[data-dose]");
+    const out = form.querySelector<HTMLInputElement>("[data-out]");
+    const ratio = form.querySelector<HTMLElement>("[data-ratio]");
+    const update = () => {
+      if (!dose || !out || !ratio) return;
+      const d = Number(dose.value);
+      const o = Number(out.value);
+      if (dose.value !== "" && out.value !== "" && d > 0 && o > 0) ratio.textContent = `1:${(o / d).toFixed(1)}`;
+    };
+    dose?.addEventListener("input", update);
+    out?.addEventListener("input", update);
+
+    const list = form.querySelector("[data-step-list]");
+    const template = document.querySelector<HTMLTemplateElement>("[data-step-template]");
+    form.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("[data-add-step]") && list && template) {
+        event.preventDefault();
+        list.append(template.content.cloneNode(true));
+      } else if (target.closest("[data-remove-step]")) {
+        event.preventDefault();
+        target.closest("[data-step]")?.remove();
+      }
+    });
+  }
+</script>
+
+<style>
+  .method-switch { display: flex; gap: var(--space-2); align-items: center; }
+  .steps { border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: var(--space-3); margin: var(--space-3) 0; }
+  .step-list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+  .step { display: grid; gap: var(--space-1); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+  .check { display: flex; gap: var(--space-2); align-items: center; font-weight: 600; margin: var(--space-3) 0; min-height: var(--target); }
+  textarea { width: 100%; padding: var(--space-2) var(--space-3); font: inherit; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-text-muted); border-radius: var(--radius-field); }
+</style>

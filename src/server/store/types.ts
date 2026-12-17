@@ -55,4 +55,5 @@ export type BrewInput = {
   puckPrep: string;
 };
 
-export type Brew = BrewInput & { id: string };
+/** `updatedAt` is millisecond precise so it survives a round trip through a form. */
+export type Brew = BrewInput & { id: string; updatedAt: Date };

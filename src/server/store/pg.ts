@@ -36,6 +36,7 @@ function toBrew(r: typeof brews.$inferSelect, steps: (typeof brewPourSteps.$infe
     isBest: rest.isBest,
     brewedAt: rest.brewedAt,
     puckPrep: rest.puckPrep,
+    updatedAt: rest.updatedAt,
   };
 }
 
@@ -236,12 +237,13 @@ export function createPgBrewStore(db: Db): BrewStore {
   return {
     async create(input) {
       const id = newId();
+      const updatedAt = new Date();
       await db.transaction(async (tx) => {
         await clearBest(tx, id, input);
-        await tx.insert(brews).values({ ...brewColumns(input), id });
+        await tx.insert(brews).values({ ...brewColumns(input), id, updatedAt });
         await writeSteps(tx, id, input);
       });
-      return { id, ...input, pourSteps: input.pourSteps.map((s) => ({ ...s })) };
+      return { id, ...input, pourSteps: input.pourSteps.map((s) => ({ ...s })), updatedAt };
     },
     async get(id) {
       return (await load(await db.select().from(brews).where(eq(brews.id, id))))[0] ?? null;
@@ -255,19 +257,22 @@ export function createPgBrewStore(db: Db): BrewStore {
           .orderBy(desc(brews.brewedAt), desc(brews.id)),
       );
     },
-    async update(id, input) {
-      const found = await db.transaction(async (tx) => {
+    async update(id, input, expectedUpdatedAt) {
+      const updatedAt = new Date(Math.max(Date.now(), expectedUpdatedAt.getTime() + 1));
+      return db.transaction(async (tx) => {
         const rows = await tx
           .update(brews)
-          .set(brewColumns(input))
-          .where(eq(brews.id, id))
+          .set({ ...brewColumns(input), updatedAt })
+          .where(and(eq(brews.id, id), eq(brews.updatedAt, expectedUpdatedAt)))
           .returning({ id: brews.id });
-        if (rows.length === 0) return false;
+        if (rows.length === 0) {
+          const exists = await tx.select({ id: brews.id }).from(brews).where(eq(brews.id, id));
+          return exists.length === 0 ? "not_found" : "stale";
+        }
         await clearBest(tx, id, input);
         await writeSteps(tx, id, input);
-        return true;
+        return { id, ...input, pourSteps: input.pourSteps.map((s) => ({ ...s })), updatedAt };
       });
-      return found ? { id, ...input } : null;
     },
     async delete(id) {
       const rows = await db.delete(brews).where(eq(brews.id, id)).returning({ id: brews.id });

@@ -1,8 +1,10 @@
 import { loadConfig } from "./config";
 import { createDb } from "./db/client";
 import { type BagHandlers, createBagHandlers } from "./handlers/bags";
+import { type BrewHandlers, createBrewHandlers } from "./handlers/brews";
 import { createGrinderHandlers } from "./handlers/grinders";
 import { createBagService } from "./services/bags";
+import { createBrewService } from "./services/brews";
 import { createGrinderService } from "./services/grinders";
 import { createPgBagStore, createPgBrewStore, createPgGearStore } from "./store/pg";
 
@@ -15,6 +17,7 @@ function createRuntime() {
     stores,
     grinders: createGrinderHandlers(createGrinderService(stores)),
     bags: createBagHandlers(createBagService(stores)),
+    brews: createBrewHandlers(createBrewService(stores)),
   };
 }
 
@@ -26,4 +29,8 @@ export function appRuntime() {
 
 export function bags(): BagHandlers {
   return appRuntime().bags;
+}
+
+export function brews(): BrewHandlers {
+  return appRuntime().brews;
 }
