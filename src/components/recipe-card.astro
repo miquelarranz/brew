@@ -1,0 +1,55 @@
+---
+import type { RecipeCardView } from "../server/handlers/home";
+
+type Props = { recipe: RecipeCardView };
+const { recipe } = Astro.props;
+const { brew, method, grinder, label } = recipe;
+const pourOver = method.kind === "pour_over";
+const out = pourOver
+  ? brew.waterG !== null
+    ? `${brew.waterG} g water`
+    : ""
+  : brew.yieldG !== null
+    ? `${brew.yieldG} g yield`
+    : "";
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+---
+<article class="card recipe" data-recipe={method.slug}>
+  <h3 class="recipe-title">
+    {method.name}
+    <span class="tag">{label === "best" ? "Best" : "Latest brew"}</span>
+  </h3>
+  <div class="grind">
+    <div class="grind-figure" data-grind>{brew.grindSetting}</div>
+    <div>{grinder.name} · {grinder.settingLabel}</div>
+  </div>
+  <ul class="recipe-facts">
+    <li>{brew.doseG} g dose</li>
+    {out && <li>{out}</li>}
+    {recipe.ratio && <li>{recipe.ratio}</li>}
+    {brew.waterTempC !== null && <li>{brew.waterTempC} °C</li>}
+    {brew.totalTimeS !== null && <li>{mmss(brew.totalTimeS)}</li>}
+  </ul>
+  {pourOver && brew.pourSteps.length > 0 && (
+    <ol class="recipe-steps" aria-label="Pour steps">
+      {brew.pourSteps.map((s) => (
+        <li>{mmss(s.startS)} → {s.targetTotalG} g{s.note ? ` · ${s.note}` : ""}</li>
+      ))}
+    </ol>
+  )}
+  {!pourOver && brew.puckPrep && <p class="field-hint">Puck: {brew.puckPrep}</p>}
+  {brew.nextTime && (
+    <div class="next-time">
+      <div class="next-time-label">Next time</div>
+      <p class="next-time-text">{brew.nextTime}</p>
+    </div>
+  )}
+  <p><a class="button" href={recipe.againHref}>Brew again</a></p>
+</article>
+<style>
+  .recipe { display: grid; gap: var(--space-3); min-width: 0; }
+  .recipe-title { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .recipe-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .recipe-steps { margin: 0; padding-left: var(--space-4); overflow-wrap: anywhere; }
+  .recipe p { margin: 0; }
+</style>
