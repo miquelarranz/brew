@@ -1,7 +1,7 @@
 ---
 import BagForm from "../../../components/bag-form.astro";
 import AdminLayout from "../../../layouts/admin-layout.astro";
-import { bags } from "../../../server/runtime";
+import { bags, brews as brewHandlers } from "../../../server/runtime";
 import type { BagFieldErrors } from "../../../server/services/bags";
 import type { BagInput } from "../../../server/store/types";
 
@@ -29,6 +29,7 @@ if (Astro.request.method === "POST") {
 const found = await bags().detail(id);
 if (!found) return new Response("Not found", { status: 404 });
 const { bag, daysLabel, brews } = found;
+const again = await brewHandlers().again(bag.id);
 ---
 <AdminLayout title={bag.name} heading={bag.name}>
   <p>
@@ -50,13 +51,19 @@ const { bag, daysLabel, brews } = found;
     submitLabel="Save changes"
   />
   <h2>Brews</h2>
+  <p class="actions">
+    <a class="button" href={`/admin/bags/${bag.id}/brews/new`}>Log a brew</a>
+    {again.map((a) => (
+      <a class="button button--secondary" href={`/admin/bags/${bag.id}/brews/new?from=${a.brewId}`}>Brew {a.method} again</a>
+    ))}
+  </p>
   {brews.length === 0 ? (
     <div class="empty-state"><p>No brews with this bag yet.</p></div>
   ) : (
     <ul class="brew-list">
       {brews.map((b) => (
         <li class="card">
-          <time datetime={b.brewedAt.toISOString()}>{b.brewedAt.toISOString().slice(0, 10)}</time>
+          <a href={`/admin/brews/${b.id}`}><time datetime={b.brewedAt.toISOString()}>{b.brewedAt.toISOString().slice(0, 10)}</time></a>
           · {b.doseG} g{b.rating !== null ? ` · rated ${b.rating}` : ""}{b.isBest ? " · best" : ""}
         </li>
       ))}
@@ -65,5 +72,6 @@ const { bag, daysLabel, brews } = found;
   <p><a href="/admin/bags">Back to bags</a></p>
 </AdminLayout>
 <style>
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .brew-list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
 </style>

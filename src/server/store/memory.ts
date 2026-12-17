@@ -94,7 +94,7 @@ export function createMemoryStores(): { gear: GearStore; bags: BagStore; brews: 
 
   const brewStore: BrewStore = {
     async create(input) {
-      const brew: Brew = { ...copy(input), id: newId() };
+      const brew: Brew = { ...copy(input), id: newId(), updatedAt: stamp() };
       brews.set(brew.id, brew);
       order.set(brew.id, seq++);
       clearBest(brew);
@@ -112,9 +112,11 @@ export function createMemoryStores(): { gear: GearStore; bags: BagStore; brews: 
       );
       return copy(rows);
     },
-    async update(id, input) {
-      if (!brews.has(id)) return null;
-      const next: Brew = { ...copy(input), id };
+    async update(id, input, expectedUpdatedAt) {
+      const found = brews.get(id);
+      if (!found) return "not_found";
+      if (found.updatedAt.getTime() !== expectedUpdatedAt.getTime()) return "stale";
+      const next: Brew = { ...copy(input), id, updatedAt: stamp() };
       brews.set(id, next);
       clearBest(next);
       return copy(next);
