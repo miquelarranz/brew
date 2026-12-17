@@ -46,6 +46,11 @@ export const CONFLICT_MESSAGE =
 export const HAS_BREWS_MESSAGE =
   "This grinder is used by brews, so it cannot be deleted. Change it instead, or keep it for the history.";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A malformed id cannot name a grinder; checking here keeps it away from the database cast. */
+const isId = (id: string) => UUID.test(id);
+
 const str = (form: FormData, key: string) => {
   const v = form.get(key);
   return typeof v === "string" ? v : "";
@@ -110,6 +115,7 @@ function previewOf(d: GrinderDraft): string {
   const usable =
     Number.isFinite(input.settingMin) &&
     Number.isFinite(input.settingMax) &&
+    input.settingMin <= input.settingMax &&
     input.settingStep > 0 &&
     input.settingLabel.trim() !== "";
   return usable ? describeSetting({ ...input, settingLabel: input.settingLabel.trim() }) : "";
@@ -148,12 +154,14 @@ export function createGrinderHandlers(service: GrinderService) {
     },
 
     async edit(id: string): Promise<GrinderFormView | null> {
+      if (!isId(id)) return null;
       const [grinder, methods] = await Promise.all([service.get(id), service.listMethods()]);
       return grinder ? view(draftFrom(grinder), methods, id) : null;
     },
 
     /** `id` is undefined when creating. */
     async save(id: string | undefined, form: FormData): Promise<SaveResult> {
+      if (id !== undefined && !isId(id)) return { kind: "not_found" };
       const methods = await service.listMethods();
       const draft = parseDraft(form, methods);
       const input = toInput(draft);
@@ -191,6 +199,7 @@ export function createGrinderHandlers(service: GrinderService) {
     },
 
     async remove(id: string): Promise<RemoveResult> {
+      if (!isId(id)) return { kind: "not_found" };
       const res = await service.remove(id);
       if (res === "deleted") return { kind: "deleted" };
       if (res === "has_brews") return { kind: "refused", status: 409, message: HAS_BREWS_MESSAGE };

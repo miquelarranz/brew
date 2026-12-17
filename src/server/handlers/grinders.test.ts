@@ -139,4 +139,21 @@ describe("grinder handlers", () => {
     expect(await stores.gear.getGrinder(ENCORE_ESP_ID)).toBeNull();
     expect(await handlers.remove(ENCORE_ESP_ID)).toEqual({ kind: "not_found" });
   });
+
+  it("treats an id that is not a UUID as not found without reaching the service", async () => {
+    const { handlers } = setup();
+    expect(await handlers.edit("nope")).toBeNull();
+    expect(await handlers.save("nope", form(valid))).toEqual({ kind: "not_found" });
+    expect(await handlers.remove("nope")).toEqual({ kind: "not_found" });
+  });
+
+  it("shows no preview while the minimum is above the maximum", async () => {
+    const { handlers } = setup();
+    const res = await handlers.save(
+      undefined,
+      form({ ...valid, settingMin: "50", settingMax: "10" }),
+    );
+    expect(res.kind).toBe("invalid");
+    if (res.kind === "invalid") expect(res.view.preview).toBe("");
+  });
 });
