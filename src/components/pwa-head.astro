@@ -1,0 +1,10 @@
+---
+import { themeColor } from "../pwa/manifest";
+---
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content={themeColor()} />
+<link rel="icon" href="/icons/icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<script is:inline>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>

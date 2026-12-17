@@ -1,0 +1,17 @@
+<button class="button button--secondary" type="button" data-wake-lock aria-pressed="false" hidden>
+  Keep screen awake
+</button>
+<script>
+  import { createWakeLockToggle, wakeLockSupported } from "../pwa/wake-lock";
+
+  const supported = wakeLockSupported(navigator);
+  const toggle = createWakeLockToggle(navigator);
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-wake-lock]")) {
+    if (!supported) continue;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const on = await toggle.toggle();
+      button.setAttribute("aria-pressed", String(on));
+    });
+  }
+</script>

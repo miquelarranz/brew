@@ -11,6 +11,7 @@ Brew is one Astro SSR app on Postgres, deployed on Fly. See `README.md` for the 
 - `src/server/auth`, `docs/authentication.md`: single-user admin login (see the doc); new `src/pages/admin` files must be listed in `admin-routes.ts`
 - `drizzle/`: plain SQL migrations, applied by `src/server/migrate.ts`
 - `e2e/`: Playwright tests against the production build
+- `src/pwa`, `public/sw.js`: manifest, wake lock and offline page, see `docs/pwa.md`
 - `docs/`: index in `docs/README.md`; architecture and decision records
 
 ## Commands (run from the repo root)
