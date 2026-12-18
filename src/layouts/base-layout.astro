@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import FontLinks from "../components/font-links.astro";
+import PwaHead from "../components/pwa-head.astro";
 
 type Props = { title: string; description?: string; canonical?: string; noindex?: boolean };
 const { title, description, canonical, noindex } = Astro.props;
@@ -25,6 +26,7 @@ const { title, description, canonical, noindex } = Astro.props;
       </>
     )}
     <FontLinks />
+    <PwaHead />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

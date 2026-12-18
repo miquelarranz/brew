@@ -1,6 +1,7 @@
 ---
 import "../styles/admin.css";
 import FontLinks from "../components/font-links.astro";
+import PwaHead from "../components/pwa-head.astro";
 
 type Props = { title: string; heading?: string };
 const { title, heading } = Astro.props;
@@ -28,6 +29,7 @@ const current = (href: string) =>
     <meta name="robots" content="noindex, nofollow" />
     <title>{title} · Admin · Brew</title>
     <FontLinks />
+    <PwaHead />
   </head>
   <body class="admin-body">
     <a class="skip-link" href="#main">Skip to content</a>
