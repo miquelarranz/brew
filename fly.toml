@@ -1,6 +1,6 @@
 # The only Fly-specific file.
 # `app` is the name chosen at first setup (`fly apps create`); the address is <app>.fly.dev.
-app = "brew"
+app = "brew-coffee"
 primary_region = "ams"
 
 [build]
