@@ -6,3 +6,4 @@ dist
 .github
 docs
 *.log
+.claude
