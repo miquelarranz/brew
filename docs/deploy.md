@@ -1,6 +1,6 @@
 # Deploy
 
-Brew runs on Fly.io as one app (`brew`, region `ams`) at `https://brew.miquelarranz.com`. `fly.toml` is the only Fly-specific file. The database is a new database `brew` on the existing Managed Postgres cluster `main` (id `9jknq0347l1o68w3`, plan `dev-256`); do not create a new cluster. The Fly CLI needs `--org personal`.
+Brew runs on Fly.io as one app (`brew-coffee`, region `ams`) at `https://brew.miquelarranz.com`. `fly.toml` is the only Fly-specific file. The database is a new database `brew` on the existing Managed Postgres cluster `main` (id `9jknq0347l1o68w3`, plan `dev-256`); do not create a new cluster. The Fly CLI needs `--org personal`.
 
 ## How a deploy happens
 
@@ -14,10 +14,10 @@ Nothing here is automated. Do it in this order.
 
 1. **Check room on `main`.** The cluster is a small plan and already hosts the databases of books-repository and week-api. Confirm a third database fits (`fly mpg list --org personal`, and the plan's limits on fly.io).
 2. **Create the database and role.** On cluster `main`, create database `brew` and role `brew` with a strong password. Make `brew` the owner of `brew` only. Do not grant it anything on the other databases (see "Isolation check").
-3. **Create the app.** `fly apps create brew --org personal`. If the name is taken, pick another and change `app` in `fly.toml`.
+3. **Create the app.** `fly apps create brew-coffee --org personal`. The app name is `brew-coffee` (`brew` was taken); it must match `app` in `fly.toml`.
 4. **Set the secrets.** Never put them in the repo or `fly.toml`.
    ```sh
-   fly secrets set -a brew \
+   fly secrets set -a brew-coffee \
      DATABASE_URL='postgres://brew:<password>@<main host>:5432/brew' \
      SESSION_SECRET="$(openssl rand -hex 32)" \
      BASE_URL=https://brew.miquelarranz.com \
@@ -26,8 +26,8 @@ Nothing here is automated. Do it in this order.
    ```
    Set only the hash, never the password (see [authentication.md](authentication.md)). A missing variable makes the app exit at startup naming it (`fly logs`), and the deploy fails its health check.
 5. **First deploy.** `fly deploy`. It also allocates the IP addresses (`fly ips list`).
-6. **Domain.** `fly certs add brew.miquelarranz.com -a brew`, then add the one DNS record it prints (CNAME, or A/AAAA) for `brew` at the DNS provider of `miquelarranz.com`. Add only that record; the Netlify site is untouched. Wait for `fly certs show brew.miquelarranz.com` to report the certificate as issued.
-7. **CI token.** `fly tokens create deploy -a brew`, and save it as the GitHub repository secret `FLY_API_TOKEN`.
+6. **Domain.** `fly certs add brew.miquelarranz.com -a brew-coffee`, then add the one DNS record it prints (CNAME, or A/AAAA) for `brew` at the DNS provider of `miquelarranz.com`. Add only that record; the Netlify site is untouched. Wait for `fly certs show brew.miquelarranz.com` to report the certificate as issued.
+7. **CI token.** `fly tokens create deploy -a brew-coffee`, and save it as the GitHub repository secret `FLY_API_TOKEN`.
 
 ## Acceptance checks
 
@@ -39,7 +39,7 @@ Nothing here is automated. Do it in this order.
 
 ## Rollback
 
-A failed migration or health check leaves the running version up. After a bad release: `fly releases -a brew --image`, then `fly deploy --image <last good image>`. Migrations are not rolled back; write a forward migration if the schema must change.
+A failed migration or health check leaves the running version up. After a bad release: `fly releases -a brew-coffee --image`, then `fly deploy --image <last good image>`. Migrations are not rolled back; write a forward migration if the schema must change.
 
 ## Backups
 
