@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 const widths = [390, 1280];
-// Public pages. Add admin pages here as they land.
-const pages = ["/", "/coffees", "/offline"];
+// Public pages and the login page. Signed-in admin pages are checked by hand (docs/ui-verification.md).
+const pages = ["/", "/coffees", "/offline", "/admin/login"];
 
 for (const path of pages) {
   for (const width of widths) {

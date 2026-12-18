@@ -119,3 +119,8 @@
   font-weight: 600;
   font-size: 1.25rem;
 }
+
+/* Buttons side by side (for example Save and Cancel) keep a gap when they wrap. */
+.button + .button {
+  margin-left: var(--space-2);
+}

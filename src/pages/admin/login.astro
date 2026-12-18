@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../../layouts/base-layout.astro";
+import { authRuntime } from "../../server/auth/runtime";
+import { LOGIN_FAILED_MESSAGE } from "../../server/handlers/auth";
+
+let error: string | undefined;
+if (Astro.request.method === "POST") {
+  const res = await authRuntime().handlers.login(Astro.request);
+  if (res.status !== 401 && res.status !== 429) return res;
+  error = res.status === 429 ? "Too many attempts. Try again in a minute." : LOGIN_FAILED_MESSAGE;
+  Astro.response.status = res.status;
+  const retry = res.headers.get("retry-after");
+  if (retry) Astro.response.headers.set("retry-after", retry);
+}
+Astro.response.headers.set("cache-control", "no-store");
+---
+<BaseLayout title="Sign in" noindex>
+  <section class="card login-card">
+    <h1>Sign in</h1>
+    {error && <p class="error-message" role="alert">{error}</p>}
+    <form method="post" action="/admin/login">
+      <label class="field">Username
+        <input name="username" autocomplete="username" required />
+      </label>
+      <label class="field">Password
+        <input name="password" type="password" autocomplete="current-password" required aria-invalid={error ? "true" : undefined} />
+      </label>
+      <button class="button login-submit" type="submit">Sign in</button>
+    </form>
+  </section>
+</BaseLayout>
+
+<style>
+  .login-card {
+    max-width: 24rem;
+    margin: var(--space-5) auto;
+  }
+  .login-submit {
+    width: 100%;
+  }
+</style>

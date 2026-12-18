@@ -69,12 +69,6 @@ describe("login", () => {
     advance(61_000);
     expect((await login("miquel", "pw")).status).toBe(303);
   });
-
-  it("renders the form on GET and escapes the message", async () => {
-    const { handlers } = setup();
-    const html = await handlers.loginPage().text();
-    expect(html).toContain('<form method="post"');
-  });
 });
 
 describe("logout", () => {
