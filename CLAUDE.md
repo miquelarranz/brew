@@ -30,7 +30,7 @@ pnpm db:migrate   # apply drizzle/*.sql to DATABASE_URL
 docker compose up -d   # local Postgres
 ```
 
-Needs Node 22 (`.nvmrc`) and pnpm 9.
+Needs Node 26 (`.nvmrc`) and pnpm 9.
 
 ## Layering (src/server)
 

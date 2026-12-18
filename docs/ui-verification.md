@@ -12,7 +12,7 @@ How to check a UI change before handing it over. Applies to every ticket that to
 
 ## Manual (390 px and 1280 px)
 
-1. Run `pnpm dev` and open `/styleguide`; compare every component with the chosen direction in `docs/decisions/0002-visual-direction.md`.
+1. Run `pnpm dev` and open `/styleguide`; compare every component with the chosen direction in `docs/decisions/0003-visual-direction.md`.
 2. Resize to 390 px: no sideways scroll, navigation within thumb reach, touch targets at least 44 px.
 3. Tab through the page with the keyboard only: the focus ring is always visible.
 4. Check text contrast is at least 4.5:1.

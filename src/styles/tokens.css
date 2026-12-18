@@ -1,6 +1,6 @@
 /*
  * Design tokens: the only place with raw colours, fonts and radii.
- * Values come from docs/decisions/0002-visual-direction.md (Warm Editorial). Light only.
+ * Values come from docs/decisions/0003-visual-direction.md (Warm Editorial). Light only.
  */
 :root {
   /* Colours */

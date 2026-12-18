@@ -1,4 +1,4 @@
-# 0002: Visual direction
+# 0003: Visual direction
 
 Status: **Accepted.** The owner chose Warm Editorial on 2026-12-16.
 
