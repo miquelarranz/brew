@@ -1,8 +1,29 @@
 # Brew
 
-A single Astro SSR app on Postgres, deployed on Fly.
+Brew is a personal coffee log. It keeps the bags you buy, the brews you make from them (V60 and espresso) and the recipe that worked best for each coffee. A read-only public site shows what is being drunk now and the best recipes.
+
+| Phone | Phone |
+|---|---|
+| ![Home on a phone](docs/screenshots/phone-home.png) | ![A coffee on a phone](docs/screenshots/phone-coffee.png) |
+
+![Home on desktop](docs/screenshots/desktop-home.png)
+
+![A coffee on desktop](docs/screenshots/desktop-coffee.png)
+
+Screenshots show the public site with sample bags and brews, in the Warm Editorial look (light only, mobile first).
+
+## Features
+
+- Log bags: roaster, origin, process, variety, roast date, notes, open or finished.
+- Log brews against a bag, method and grinder: dose, water or yield, temperature, time, pour steps, rating, tasting notes, "next time" notes.
+- Mark one best recipe per bag and method; "brew again" prefills the recipe from an earlier brew.
+- Grinder settings checked against each grinder's range, with starting-point hints per method.
+- Single-user admin login; everything private stays behind it.
+- Public pages (`/`, `/coffees`, `/coffees/[id]`) with `robots.txt` and `sitemap.xml`.
 
 ## Quick start
+
+Needs Node 26, pnpm 9 and Docker (for Postgres).
 
 ```sh
 cp .env.example .env     # set SESSION_SECRET (openssl rand -hex 32)
@@ -12,10 +33,16 @@ pnpm db:migrate
 pnpm dev                 # http://localhost:4321, health at /health
 ```
 
-Starting without a required variable stops with a message naming it.
+Starting without a required variable stops with a message naming it. Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm e2e`. In development, `/styleguide` shows the components and `/styleguide/admin` the admin layout; production answers 404.
 
-Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm e2e`. See `CLAUDE.md` for the layout and conventions, and `docs/` for architecture.
+## Layout
 
-The public site (`/`, `/coffees`, `/coffees/[id]`, `robots.txt`, `sitemap.xml`) is read-only; see `docs/public-site.md`.
+`src/pages` (routes), `src/server` (handlers, services, store, auth), `src/components`, `src/layouts` and `src/styles` (UI and design tokens), `drizzle` (SQL migrations), `e2e` (Playwright), `scripts` (admin password hash, deploy wizard), `docs` (documentation).
 
-The UI follows the Warm Editorial direction (`docs/decisions/0002-visual-direction.md`). In development, `/styleguide` shows the components and `/styleguide/admin` the admin layout; production answers 404.
+## Documentation
+
+See the [docs index](docs/README.md): architecture, authentication, deploy, public site, backups and UI verification.
+
+## Decisions
+
+Technical choices are recorded in [`docs/decisions`](docs/decisions): [single app on Postgres, deployed on Fly](docs/decisions/0001-single-app-postgres-on-fly.md), [bags with brews are not deleted](docs/decisions/0002-bags-with-brews-are-not-deleted.md), [Warm Editorial visual direction](docs/decisions/0003-visual-direction.md).

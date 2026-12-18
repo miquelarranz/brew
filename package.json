@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@9.15.9",
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "tsx --env-file-if-exists=.env src/server/check-env.ts && node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs dev",

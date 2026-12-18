@@ -10,7 +10,7 @@ A merge to `main` runs the `deploy` job in `.github/workflows/ci.yml`. It has `n
 
 ## One-time setup (owner, by hand)
 
-Nothing here is automated. Do it in this order.
+`scripts/deploy-wizard.sh` walks through these steps and is safe to re-run. By hand, in this order:
 
 1. **Check room on `main`.** The cluster is a small plan and already hosts the databases of books-repository and week-api. Confirm a third database fits (`fly mpg list --org personal`, and the plan's limits on fly.io).
 2. **Create the database and role.** On cluster `main`, create database `brew` and role `brew` with a strong password. Make `brew` the owner of `brew` only. Do not grant it anything on the other databases (see "Isolation check").
@@ -26,7 +26,7 @@ Nothing here is automated. Do it in this order.
    ```
    Set only the hash, never the password (see [authentication.md](authentication.md)). A missing variable makes the app exit at startup naming it (`fly logs`), and the deploy fails its health check.
 5. **First deploy.** `fly deploy`. It also allocates the IP addresses (`fly ips list`).
-6. **Domain.** `fly certs add brew.miquelarranz.com -a brew-coffee`, then add the one DNS record it prints (CNAME, or A/AAAA) for `brew` at the DNS provider of `miquelarranz.com`. Add only that record; the Netlify site is untouched. Wait for `fly certs show brew.miquelarranz.com` to report the certificate as issued.
+6. **Domain.** `fly certs add brew.miquelarranz.com -a brew-coffee`, then add the one DNS record it prints (CNAME, or A/AAAA) for `brew` at the DNS provider of `miquelarranz.com`. Add only that record; the Netlify site is untouched. The domain is live only when `fly certs check brew.miquelarranz.com -a brew-coffee` reports the certificate as issued; the wizard checks DNS and the certificate for you.
 7. **CI token.** `fly tokens create deploy -a brew-coffee`, and save it as the GitHub repository secret `FLY_API_TOKEN`.
 
 ## Acceptance checks

@@ -26,9 +26,9 @@ jobs:
       ADMIN_USERNAME: ci-admin
       ADMIN_PASSWORD_HASH: scrypt:16384:8:1:0DZe1X5yQmBJJwv3G_2cug:K0biftkCzFoPmiIzSgGzJf0lAhQb2OQbwYHFjGaeHDgyRCbXecCIP1INO6ApG3SUbUYW9NeYekL2C4QUelUCGQ
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -50,7 +50,7 @@ jobs:
       group: deploy
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: superfly/flyctl-actions/setup-flyctl@master
       # The release command in fly.toml runs the migrations; a failure aborts the deploy.
       - run: flyctl deploy --remote-only
