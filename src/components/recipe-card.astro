@@ -1,7 +1,7 @@
 ---
-import WakeLockToggle from "./wake-lock-toggle.astro";
 import { ratioLabel } from "../server/services/brews";
 import type { PublicRecipe } from "../server/services/public-site";
+import WakeLockToggle from "./wake-lock-toggle.astro";
 
 type Props = { recipe: PublicRecipe };
 const { recipe } = Astro.props;
