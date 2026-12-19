@@ -35,13 +35,9 @@ pnpm dev                 # http://localhost:4321, health at /health
 
 Starting without a required variable stops with a message naming it. Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm e2e`. In development, `/styleguide` shows the components and `/styleguide/admin` the admin layout; production answers 404.
 
-## Layout
-
-`src/pages` (routes), `src/server` (handlers, services, store, auth), `src/components`, `src/layouts` and `src/styles` (UI and design tokens), `drizzle` (SQL migrations), `e2e` (Playwright), `scripts` (admin password hash, deploy wizard), `docs` (documentation).
-
 ## Documentation
 
-See the [docs index](docs/README.md): architecture, local development, authentication, deploy, public site, backups, UI verification and PWA.
+See the [docs index](docs/README.md): architecture, repo layout, local development, authentication, deploy, public site, backups, UI verification and PWA.
 
 ## Decisions
 
