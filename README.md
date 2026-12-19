@@ -41,8 +41,12 @@ Starting without a required variable stops with a message naming it. Checks: `pn
 
 ## Documentation
 
-See the [docs index](docs/README.md): architecture, authentication, deploy, public site, backups and UI verification.
+See the [docs index](docs/README.md): architecture, local development, authentication, deploy, public site, backups, UI verification and PWA.
 
 ## Decisions
 
-Technical choices are recorded in [`docs/decisions`](docs/decisions): [single app on Postgres, deployed on Fly](docs/decisions/0001-single-app-postgres-on-fly.md), [bags with brews are not deleted](docs/decisions/0002-bags-with-brews-are-not-deleted.md), [Warm Editorial visual direction](docs/decisions/0003-visual-direction.md).
+Technical choices are recorded in [`docs/decisions`](docs/decisions): [single app on Postgres, deployed on Fly](docs/decisions/0001-single-app-postgres-on-fly.md), [bags with brews are not deleted](docs/decisions/0002-bags-with-brews-are-not-deleted.md), [Warm Editorial visual direction](docs/decisions/0003-visual-direction.md), [start from project-template](docs/decisions/0004-start-from-project-template.md), [database backups](docs/decisions/0005-database-backups.md).
+
+## Template
+
+Generated and kept up to date with [project-template](https://github.com/miquelarranz/project-template). Update tooling files with `copier update`; `README.md`, `CLAUDE.md` and `docs/` are yours and never overwritten.
