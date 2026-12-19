@@ -4,6 +4,8 @@ export type Config = {
   sessionSecret: string;
   adminUsername: string;
   adminPasswordHash: string;
+  /** Where "Request access" on the landing page sends mail; the button is hidden when unset. */
+  accessRequestEmail?: string;
 };
 
 const REQUIRED = [
@@ -28,12 +30,14 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   if (sessionSecret.length < MIN_SESSION_SECRET_LENGTH) {
     throw new Error(`SESSION_SECRET must be at least ${MIN_SESSION_SECRET_LENGTH} characters.`);
   }
+  const accessRequestEmail = env.ACCESS_REQUEST_EMAIL?.trim();
   return {
     databaseUrl: (env.DATABASE_URL as string).trim(),
     baseUrl: (env.BASE_URL as string).trim().replace(/\/+$/, ""),
     sessionSecret,
     adminUsername: (env.ADMIN_USERNAME as string).trim(),
     adminPasswordHash: (env.ADMIN_PASSWORD_HASH as string).trim(),
+    ...(accessRequestEmail ? { accessRequestEmail } : {}),
   };
 }
 
@@ -46,4 +50,11 @@ export function loadDatabaseUrl(env: Record<string, string | undefined> = proces
     );
   }
   return url;
+}
+
+/** The mailto link for "Request access", or undefined when no address is set or it is malformed. */
+export function accessRequestHref(email: string | undefined): string | undefined {
+  const address = email?.trim();
+  if (!address || !/^[^\s@<>,;?&]+@[^\s@<>,;?&]+\.[^\s@<>,;?&]+$/.test(address)) return undefined;
+  return `mailto:${address}?subject=${encodeURIComponent("Brew access request")}`;
 }
