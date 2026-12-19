@@ -1,6 +1,7 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: 72c6262
+_commit: baab738
 _src_path: gh:miquelarranz/project-template
+adr_start: 4
 app: brew-coffee
 backups: false
 cheap_fly: false
@@ -9,4 +10,7 @@ domain: brew-coffee.fly.dev
 hosting: fly
 i18n: false
 name: brew
+postgres_version: '16'
+tailwind: false
+template_adrs: true
 type: web-app

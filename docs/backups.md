@@ -1,6 +1,6 @@
 # Backups
 
-**Fly's daily backups of the `main` Managed Postgres cluster are the only copy of Brew's data.** There is no off-Fly backup (see [ADR 0001](decisions/0001-single-app-postgres-on-fly.md)). If the cluster or the Fly account is lost, the data is lost.
+**Fly's daily backups of the `main` Managed Postgres cluster are the only copy of Brew's data.** There is no off-Fly backup (see [ADR 0001](decisions/0001-single-app-postgres-on-fly.md) and [ADR 0005](decisions/0005-database-backups.md)). If the cluster or the Fly account is lost, the data is lost.
 
 This is a deliberate choice for a small personal app. Consequences:
 
