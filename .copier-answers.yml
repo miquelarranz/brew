@@ -1,11 +1,12 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: '9912619'
+_commit: 72c6262
 _src_path: gh:miquelarranz/project-template
 app: brew-coffee
 backups: false
 cheap_fly: false
 description: Brew is a personal coffee log
 domain: brew-coffee.fly.dev
+hosting: fly
 i18n: false
 name: brew
 type: web-app
