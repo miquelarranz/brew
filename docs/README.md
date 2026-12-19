@@ -1,6 +1,7 @@
 # Documentation
 
 - [Architecture](architecture.md): layers, migrations, configuration
+- [Layout](layout.md): where things live in the repo
 - [Authentication](authentication.md)
 - [Local development](local-development.md): run the app, checks
 - [Deploy](deploy.md): Fly setup, CI deploy, rollback; the one-time setup is `scripts/deploy-wizard.sh`
