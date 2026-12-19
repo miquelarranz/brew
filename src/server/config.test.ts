@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { loadConfig, loadDatabaseUrl, MIN_SESSION_SECRET_LENGTH } from "./config";
+import {
+  accessRequestHref,
+  loadConfig,
+  loadDatabaseUrl,
+  MIN_SESSION_SECRET_LENGTH,
+} from "./config";
 
 const valid = {
   DATABASE_URL: "postgres://x",
@@ -40,5 +45,24 @@ describe("loadConfig", () => {
 describe("loadDatabaseUrl", () => {
   it("names DATABASE_URL when missing", () => {
     expect(() => loadDatabaseUrl({})).toThrow(/DATABASE_URL/);
+  });
+});
+
+describe("access request", () => {
+  it("reads the optional ACCESS_REQUEST_EMAIL", () => {
+    expect(loadConfig(valid).accessRequestEmail).toBeUndefined();
+    expect(
+      loadConfig({ ...valid, ACCESS_REQUEST_EMAIL: " me@example.com " }).accessRequestEmail,
+    ).toBe("me@example.com");
+  });
+
+  it("builds a mailto link with a subject", () => {
+    expect(accessRequestHref("me@example.com")).toBe(
+      "mailto:me@example.com?subject=Brew%20access%20request",
+    );
+  });
+
+  it.each([undefined, "", "  ", "not-an-email", "a@b.c?bcc=x@y.z"])("gives no link for %j", (v) => {
+    expect(accessRequestHref(v)).toBeUndefined();
   });
 });

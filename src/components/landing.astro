@@ -1,0 +1,59 @@
+---
+import { accessRequestHref } from "../server/config";
+
+type Props = { requestEmail?: string };
+const requestHref = accessRequestHref(Astro.props.requestEmail);
+const shots = [
+  {
+    src: "/landing/phone-home.png",
+    alt: "Brew on a phone: the coffee being drunk now and its best recipe",
+    w: 390,
+    h: 900,
+  },
+  {
+    src: "/landing/phone-coffee.png",
+    alt: "Brew on a phone: one coffee with its recipes",
+    w: 390,
+    h: 900,
+  },
+  {
+    src: "/landing/desktop-home.png",
+    alt: "Brew on a desktop: the coffee being drunk now and its best recipe",
+    w: 1280,
+    h: 860,
+  },
+  {
+    src: "/landing/desktop-coffee.png",
+    alt: "Brew on a desktop: one coffee with its recipes",
+    w: 1280,
+    h: 860,
+  },
+];
+---
+<section class="landing">
+  <h1>Brew your coffee, then remember what worked</h1>
+  <p class="lead">Brew is a private coffee log: note each bag, record every brew and keep the recipe that tasted best.</p>
+  <p class="actions">
+    <a class="button" href="/admin/login">Sign in</a>
+    {requestHref && <a class="button button--secondary" href={requestHref}>Request access</a>}
+  </p>
+  <ul class="shots">
+    {shots.map((s) => (
+      <li><img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></li>
+    ))}
+  </ul>
+  <p class="field-hint">Screenshots show demo data.</p>
+  <h2>What it does</h2>
+  <ul class="capabilities">
+    <li>Keep track of the bags you buy: roaster, origin, process and roast date.</li>
+    <li>Log brews with dose, water, grind setting, temperature and time.</li>
+    <li>Pin your best recipe per coffee and follow it with a pour-by-pour timer.</li>
+    <li>Works on your phone, with the screen kept awake while you brew.</li>
+  </ul>
+</section>
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
+  .shots { list-style: none; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
+  .shots img { width: 100%; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+  .capabilities { padding-left: var(--space-4); }
+</style>

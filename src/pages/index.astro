@@ -1,17 +1,22 @@
 ---
 import BagSummary from "../components/bag-summary.astro";
+import Landing from "../components/landing.astro";
 import RecipeCard from "../components/recipe-card.astro";
 import BaseLayout from "../layouts/base-layout.astro";
+import { authRuntime } from "../server/auth/runtime";
 import { publicSite } from "../server/runtime";
 
 const site = publicSite();
-const { current, past } = await site.home();
+const { config, guard } = authRuntime();
+const signedIn = guard(Astro.request);
+const { current, past } = signedIn ? await site.home() : { current: undefined, past: [] };
 ---
 <BaseLayout
   title="Brew"
   description="The coffees being drunk and the recipes that worked."
   canonical={`${site.baseUrl}/`}
 >
+  {!signedIn ? <Landing requestEmail={config.accessRequestEmail} /> : (<>
   <h1>Brew</h1>
   <p>The coffees being drunk and the recipes that worked.</p>
   <h2>Drinking now</h2>
@@ -34,6 +39,7 @@ const { current, past } = await site.home();
       <p><a href="/coffees">All coffees</a></p>
     </>
   )}
+  </>)}
 </BaseLayout>
 <style>
   .recipes { display: grid; gap: var(--space-3); margin-top: var(--space-3); }

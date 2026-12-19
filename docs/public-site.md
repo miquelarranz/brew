@@ -1,6 +1,10 @@
 # Public site
 
-Read-only pages at the domain root, no login: `/` (drinking now plus best recipes), `/coffees`, `/coffees/[id]`, a styled 404, `/robots.txt` and `/sitemap.xml`. They use `PublicSiteService`, which returns only public view types.
+Read-only pages at the domain root, no login: `/` (landing page for visitors, drinking now plus best recipes for the admin),  `/coffees`, `/coffees/[id]`, a styled 404, `/robots.txt` and `/sitemap.xml`. They use `PublicSiteService`, which returns only public view types.
+
+## Landing page
+
+A visitor without an admin session sees a static landing page at `/` (`src/components/landing.astro`): headline, one sentence, screenshots, a capabilities list, **Sign in** (to `/admin/login`) and **Request access** (a `mailto:` link, there is no sign-up). The screenshots are in `public/landing` and show demo data only. Set `ACCESS_REQUEST_EMAIL` for the Request access address; the button is hidden when it is unset or invalid. A signed-in admin sees the drinking-now home as before. `/coffees` stays public for everyone.
 
 ## What is public
 
